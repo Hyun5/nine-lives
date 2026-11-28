@@ -2867,7 +2867,10 @@
       const lat = info ? Number(info.lat) : NaN;
       const lon = info ? Number(info.lon) : NaN;
       const metro = nearestMetro(lat, lon);
-      if (metro) return metro.name;
+      // Keep the visitor's own city name when the nearest hub is one of the
+      // nine (or a backup). Suwon stays Suwon; the girl in Seoul greets them
+      // as a neighbor instead of the grid being rearranged.
+      if (metro && !findByName(metro.name)) return metro.name;
       return rawCity || '';
     }
     function geoQueryOverrides() {
@@ -2914,6 +2917,41 @@
       }
       return null;
     }
+    // Named places used when IP/geo gives a city but missing or untrustworthy
+    // coordinates. Includes metros around the nine so e.g. Suwon can share
+    // Seoul's "neighbor" greeting and get Korean winter weather, not 0,0.
+    const EXTRA_CITIES = {
+      suwon: [37.2636, 127.0286], incheon: [37.4563, 126.7052], seongnam: [37.4386, 127.1378],
+      goyang: [37.6584, 126.832], yongin: [37.2411, 127.1776], bucheon: [37.5034, 126.766],
+      ansan: [37.3219, 126.8309], anyang: [37.3943, 126.9568], gimpo: [37.6152, 126.7156],
+      hwaseong: [37.1995, 126.8314], osan: [37.1498, 127.0772], uijeongbu: [37.7381, 127.0337],
+      namyangju: [37.636, 127.2165], gwangmyeong: [37.4295, 126.8644], gunpo: [37.3616, 126.9352],
+      uiwang: [37.3448, 126.9683], guri: [37.5943, 127.1296], hanam: [37.5393, 127.2149],
+      gwacheon: [37.4292, 126.9969], paju: [37.7599, 126.78], suweon: [37.2636, 127.0286],
+      yokohama: [35.4437, 139.638], saitama: [35.8616, 139.6455], chiba: [35.6074, 140.1065],
+      kawasaki: [35.5308, 139.7029], newark: [40.7357, -74.1724], 'jersey city': [40.7178, -74.0431],
+      yonkers: [40.9312, -73.8987], hoboken: [40.7433, -74.0324], brooklyn: [40.6782, -73.9442],
+      queens: [40.7282, -73.7949], 'long island': [40.7891, -73.135],
+      watford: [51.6555, -0.3903], croydon: [51.3762, -0.0982],
+      versailles: [48.8049, 2.1204], 'boulogne billancourt': [48.8397, 2.2399],
+      yokosuka: [35.2813, 139.6721], incheon: [37.4563, 126.7052]
+    };
+    function validCoords(lat, lon) {
+      const a = Number(lat), b = Number(lon);
+      if (!isFinite(a) || !isFinite(b)) return null;
+      if (a < -90 || a > 90 || b < -180 || b > 180) return null;
+      // Number(null) and Number('') are 0. (0, 0) is the Gulf of Guinea, ~27 °C
+      // year-round (81 °F) — never treat a missing IP coord as a real point.
+      if (Math.abs(a) < 0.01 && Math.abs(b) < 0.01) return null;
+      return { lat: a, lon: b };
+    }
+    function extraCityCoords(key) {
+      if (!key) return null;
+      const want = canonicalCity(key);
+      const pair = EXTRA_CITIES[want];
+      if (pair) return { lat: pair[0], lon: pair[1] };
+      return null;
+    }
     function coordsForCityKey(key) {
       if (!key) return null;
       const want = canonicalCity(key);
@@ -2928,7 +2966,36 @@
       }
       const hub = metroHubByName(key);
       if (hub && isFinite(hub.lat) && isFinite(hub.lon)) return { lat: hub.lat, lon: hub.lon };
+      return extraCityCoords(key);
+    }
+    function resolveVisitorCoords(info, cityName) {
+      const raw = info ? validCoords(info.lat, info.lon) : null;
+      const named = cityName ? coordsForCityKey(cityName) : null;
+      if (raw && named && haversineKm(raw.lat, raw.lon, named.lat, named.lon) > 250) return named;
+      if (raw) return raw;
+      if (named) return named;
       return null;
+    }
+    function visitorCoords() {
+      if (visitorGeo) {
+        const c = validCoords(visitorGeo.lat, visitorGeo.lon);
+        if (c) return c;
+      }
+      const you = currentLayout && currentLayout[CENTER_SLOT];
+      const named = you && (you.cityKey || you.city);
+      return named ? coordsForCityKey(named) : null;
+    }
+    const NEIGHBOR_KM = METRO_SNAP_KM;
+    function visitorIsNeighborOf(room) {
+      if (!room || room.visitor) return false;
+      const you = currentLayout && currentLayout[CENTER_SLOT];
+      const youName = you && (you.cityKey || you.city);
+      const roomName = room.cityKey || room.city;
+      if (youName && roomName && canonicalCity(youName) === canonicalCity(roomName)) return true;
+      const vc = visitorCoords();
+      const rc = coordsForRoom(room);
+      if (!vc || !rc) return false;
+      return haversineKm(vc.lat, vc.lon, rc.lat, rc.lon) <= NEIGHBOR_KM;
     }
     function roomZone(room) {
       if (room && room.visitor) return browserZone() || undefined;
@@ -2962,26 +3029,21 @@
       };
     }
     // Center is always YOU (r05 art, browser clock). LA/Aya is never in the outer ring.
-    // Case A: an outer city is the visitor city → that slot shows its backup name + backup clock, same art.
-    // Case A-LA / Case B: the eight outer cells stay as their primary cities.
+    // The eight outer cells always stay as their primary cities (no backup swap).
     function buildLayout(visitorCity, swapPrimary, meta) {
       const slots = new Array(9);
       slots[CENTER_SLOT] = youCell(visitorCity, meta);
       CITY_TABLE.forEach(function (c) {
         if (c.isLA) return;
-        slots[c.slot] = (swapPrimary && c.id === swapPrimary.id) ? backupOccupant(c) : primaryOccupant(c);
+        slots[c.slot] = primaryOccupant(c);
       });
       return slots;
     }
     function layoutFromCityName(cityName) {
+      // The nine always keep their own cities. A visitor in (or near) one of
+      // those cities no longer sends that character to a backup city.
       const found = findByName(cityName);
-      if (found && found.role === 'primary' && found.entry.isLA) {
-        return buildLayout(locName(found.key), null, { cityKey: found.key });
-      }
-      if (found && found.role === 'primary') {
-        return buildLayout(locName(found.key), found.entry, { cityKey: found.key });
-      }
-      if (found && found.role === 'backup') {
+      if (found) {
         return buildLayout(locName(found.key), null, { cityKey: found.key });
       }
       const hub = metroHubByName(cityName);
@@ -2989,8 +3051,9 @@
         const label = (CITY_NAMES[hub.name] ? locName(hub.name) : hub.name);
         return buildLayout(label, null, { cityKey: hub.name });
       }
+      const extra = extraCityCoords(cityName);
       const label = prettyCity(cityName) || t().yourCity;
-      return buildLayout(label, null, { cityIsFallback: !cityName });
+      return buildLayout(label, null, { cityIsFallback: !cityName, cityKey: extra ? prettyCity(cityName) : undefined });
     }
     function layoutFromZone() {
       const city = cityFromZone(browserZone());
@@ -3046,10 +3109,11 @@
       function pick(data, city, lat, lon, country, timezone, region, regionCode) {
         const name = city && String(city).trim();
         if (!name) throw new Error('no city');
+        const coords = validCoords(lat, lon);
         return {
           city: name,
-          lat: Number(lat),
-          lon: Number(lon),
+          lat: coords ? coords.lat : NaN,
+          lon: coords ? coords.lon : NaN,
           country: String(country || '').toUpperCase(),
           timezone: timezone || '',
           region: region || '',
@@ -4368,12 +4432,138 @@
       return /rain|drizzle|storm|thunder|\b비가\b|\b비 와|이슬비|빗소리|雨|regnet|llueve|lluvia|pleut|pluie|chovendo|chuva|garoa/i.test(String(line));
     }
     const SNOW_WORD = /snow|눈 |눈이|눈오|雪|niev|neig|schnee|neve|white outside|everything's white|하얗|하얘/i;
+    const NEIGHBOR_SPEECH = {
+      en: {
+        exact: [
+          'no way, you\'re in {city} too? so happy to have a neighbor!',
+          'wait, same city as me? that\'s so cool',
+          'a neighbor in {city}? this made my day',
+          'you\'re in town too? let\'s study together'
+        ],
+        near: [
+          'no way, you\'re near {city}? so happy to have a neighbor!',
+          'wait, you live nearby? that\'s so cool',
+          'a neighbor in the area? nice to meet you',
+          'you\'re so close by! let\'s study together'
+        ]
+      },
+      ko: {
+        exact: [
+          '설마, 너도 {city}에 있어? 이웃이 생겨서 너무 반가워!',
+          '와, 같은 도시네? 정말 반갑다',
+          '{city}에서 만나니 오늘 기분 좋다',
+          '너도 이 도시구나! 같이 공부하자'
+        ],
+        near: [
+          '설마, {city} 근처야? 이웃이 생겨서 너무 반가워!',
+          '와, 가까이 사는구나? 정말 반갑다',
+          '근처 이웃이네? 만나서 반가워',
+          '바로 옆 동네구나! 같이 공부하자'
+        ]
+      },
+      ja: {
+        exact: [
+          'え、あなたも{city}？近所に住んでるなんて嬉しい！',
+          '同じ街なんだ！それ、すごく嬉しい',
+          '{city}で会えるなんて、今日はラッキー',
+          'この街にいるんだね。一緒に勉強しよう'
+        ],
+        near: [
+          'え、{city}の近く？近所に住んでるなんて嬉しい！',
+          '近くに住んでるんだ！それ、すごく嬉しい',
+          'この辺りの仲間？よろしくね',
+          'すぐ近くなんだね。一緒に勉強しよう'
+        ]
+      },
+      'zh-Hans': {
+        exact: [
+          '不会吧，你也在{city}？有邻居真好！',
+          '居然是同一座城市？太开心了',
+          '在{city}遇到你，今天心情真好',
+          '你也在这呀！一起学习吧'
+        ],
+        near: [
+          '不会吧，你也在{city}附近？有邻居真好！',
+          '原来你住得这么近？太开心了',
+          '附近的邻居？见到你真好',
+          '就在旁边呀！一起学习吧'
+        ]
+      },
+      es: {
+        exact: [
+          '¡no me digas que también estás en {city}! qué alegría tener un vecino',
+          '¿misma ciudad? qué bien',
+          'un vecino en {city}… me alegraste el día',
+          '¿tú también estás por aquí? estudiemos juntos'
+        ],
+        near: [
+          '¡no me digas que estás cerca de {city}! qué alegría tener un vecino',
+          '¿vives cerca? qué bien',
+          'un vecino por la zona… qué gusto',
+          'estás cerquita… estudiemos juntos'
+        ]
+      },
+      fr: {
+        exact: [
+          'pas possible, tu es à {city} toi aussi ? contente d\'avoir un voisin !',
+          'la même ville que moi ? trop chouette',
+          'un voisin à {city} ? tu m\'as fait plaisir',
+          'tu es en ville toi aussi ? on révise ensemble'
+        ],
+        near: [
+          'pas possible, tu es près de {city} ? contente d\'avoir un voisin !',
+          'tu habites juste à côté ? trop chouette',
+          'un voisin dans le coin ? enchantée',
+          'tu es tout près ! on révise ensemble'
+        ]
+      },
+      de: {
+        exact: [
+          'im Ernst, du bist auch in {city}? so schön, einen Nachbarn zu haben!',
+          'gleiche Stadt wie ich? wie schön',
+          'ein Nachbar in {city}? das macht mir den Tag',
+          'du bist auch in der Stadt? lass uns zusammen lernen'
+        ],
+        near: [
+          'im Ernst, du bist in der Nähe von {city}? so schön, einen Nachbarn zu haben!',
+          'du wohnst hier in der Nähe? wie schön',
+          'ein Nachbar aus der Gegend? hallo!',
+          'du bist ganz in der Nähe! lass uns zusammen lernen'
+        ]
+      },
+      pt: {
+        exact: [
+          'não acredito, você também está em {city}? que bom ter um vizinho!',
+          'mesma cidade que eu? que legal',
+          'um vizinho em {city}? você alegrou o meu dia',
+          'você também está na cidade? vamos estudar juntos'
+        ],
+        near: [
+          'não acredito, você está perto de {city}? que bom ter um vizinho!',
+          'você mora aqui perto? que legal',
+          'um vizinho da região? prazer!',
+          'você está bem pertinho! vamos estudar juntos'
+        ]
+      }
+    };
+    function neighborSpeechLines(room) {
+      if (!visitorIsNeighborOf(room)) return [];
+      const pack = NEIGHBOR_SPEECH[currentLang] || NEIGHBOR_SPEECH.en;
+      const you = currentLayout && currentLayout[CENTER_SLOT];
+      const youName = you && (you.cityKey || you.city);
+      const roomName = room.cityKey || room.city;
+      const exact = !!(youName && roomName && canonicalCity(youName) === canonicalCity(roomName));
+      const city = locName(room.cityKey || room.city) || room.city || '';
+      return (exact ? pack.exact : pack.near).map(function (line) { return line.replace(/\{city\}/g, city); });
+    }
     function speechLinesFor(room, hour24, wx) {
       if (!room || room.visitor) return [];
       const pack = speechPack();
       const block = timeBlockId(hour24);
       if (block === 'night' || block === 'predawn' || Number(hour24) < 7) return [];
       let lines = (pack[block] || []).slice();
+      const neighborLines = neighborSpeechLines(room);
+      if (neighborLines.length) lines = neighborLines.concat(lines);
       const vtheme = visualThemeId(currentTheme);
       const moonlight = vtheme === 'moonlight';
       const thSpeech = THEME_SPEECH[vtheme];
@@ -4460,8 +4650,18 @@
         const periodMs = 8000 + (idx % 5) * 1000;
         const offset = idx * 700;
         const tickAt = Date.now() + offset;
-        const i = Math.floor(tickAt / periodMs) % lines.length;
-        setBubbleText(tile, lines[i]);
+        const cycle = Math.floor(tickAt / periodMs);
+        const greet = neighborSpeechLines(room);
+        // Neighbor greetings take every other cycle so they show up without
+        // replacing the usual lines.
+        if (greet.length && cycle % 2 === 0) {
+          setBubbleText(tile, greet[Math.floor(cycle / 2) % greet.length]);
+          return;
+        }
+        const regular = greet.length ? lines.filter(function (line) { return greet.indexOf(line) === -1; }) : lines;
+        const pool = regular.length ? regular : lines;
+        const i = cycle % pool.length;
+        setBubbleText(tile, pool[i]);
       });
     }
 
@@ -4603,18 +4803,15 @@
     function coordsForRoom(room) {
       if (!room) return null;
       if (room.visitor) {
-        // When the YOU cell was snapped to a metro hub (Michigan→Detroit,
-        // nearestMetro, or a hub name), fetch weather at the hub coordinates,
-        // not the raw IP-geo lat/lon, which can be hundreds of km off on 5G.
-        // ?lat/?lon still apply when the displayed city is not a known hub.
+        // Prefer the visitor's real (validated) coordinates so a suburb like
+        // Suwon gets Suwon weather, not a grid-city snap. Fall back to a named
+        // city/hub/gazetteer when the IP lat/lon is missing or is (0, 0).
+        const raw = visitorGeo ? validCoords(visitorGeo.lat, visitorGeo.lon) : null;
         const cityId = room.cityKey || room.city;
-        const hub = metroHubByName(cityId);
-        if (hub && isFinite(hub.lat) && isFinite(hub.lon)) return { lat: hub.lat, lon: hub.lon };
         const named = cityId ? coordsForCityKey(cityId) : null;
+        if (raw && named && haversineKm(raw.lat, raw.lon, named.lat, named.lon) > 250) return named;
+        if (raw) return raw;
         if (named) return named;
-        if (visitorGeo && isFinite(visitorGeo.lat) && isFinite(visitorGeo.lon)) {
-          return { lat: visitorGeo.lat, lon: visitorGeo.lon };
-        }
         return null;
       }
       if (room.cityKey) return coordsForCityKey(room.cityKey);
@@ -4703,16 +4900,28 @@
       const lons = jobs.map(function (j) { return j.lon; }).join(',');
       const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lats) +
         '&longitude=' + encodeURIComponent(lons) +
-        '&current=weather_code,temperature_2m,is_day&daily=sunrise,sunset&timezone=auto';
+        '&current=weather_code,temperature_2m,is_day&daily=sunrise,sunset&timezone=auto&temperature_unit=celsius';
       fetchJsonTimeout(url, WX_TIMEOUT_MS).then(function (data) {
+        if (!data || data.error) { paintAllWeather(); return; }
         const rows = Array.isArray(data) ? data : [data];
         lastWeatherFetch = Date.now();
         wxFetchGen += 1;
         document.documentElement.dataset.wxFetch = String(wxFetchGen);
+        const used = {};
         rows.forEach(function (row, idx) {
           const cur = row && row.current;
-          if (!cur) return;
-          const job = jobs[idx];
+          if (!cur || typeof cur.temperature_2m !== 'number') return;
+          let job = null;
+          if (isFinite(row.latitude) && isFinite(row.longitude)) {
+            let best = -1, bestD = Infinity;
+            jobs.forEach(function (j, i) {
+              if (used[i]) return;
+              const d = Math.abs(row.latitude - j.lat) + Math.abs(row.longitude - j.lon);
+              if (d < bestD) { bestD = d; best = i; }
+            });
+            if (best >= 0 && bestD < 2) { job = jobs[best]; used[best] = true; }
+          }
+          if (!job && !used[idx]) { job = jobs[idx]; used[idx] = true; }
           if (!job) return;
           const daily = row.daily || {};
           const rise = daily.sunrise && daily.sunrise[0];
@@ -5290,17 +5499,12 @@
       return '';
     }
     function applyVisitorGeo(info, cityName) {
-      if (info) {
-        if (isFinite(info.lat) && isFinite(info.lon)) {
-          visitorGeo = { lat: info.lat, lon: info.lon, city: info.city || cityName || '' };
-        }
-        if (info.country) visitorCountry = String(info.country).toUpperCase();
-        if (info.region) visitorGeo = Object.assign({}, visitorGeo || {}, { region: info.region, region_code: info.region_code || '' });
+      const resolved = resolveVisitorCoords(info, cityName || (info && info.city));
+      if (resolved) {
+        visitorGeo = { lat: resolved.lat, lon: resolved.lon, city: (info && info.city) || cityName || '' };
       }
-      if ((!visitorGeo || !isFinite(visitorGeo.lat)) && cityName) {
-        const c = coordsForCityKey(cityName);
-        if (c) visitorGeo = Object.assign({}, visitorGeo || {}, { lat: c.lat, lon: c.lon, city: cityName });
-      }
+      if (info && info.country) visitorCountry = String(info.country).toUpperCase();
+      if (info && info.region) visitorGeo = Object.assign({}, visitorGeo || {}, { region: info.region, region_code: info.region_code || '' });
     }
     function startVisitorDetect() {
       const override = cityOverride();
@@ -5499,7 +5703,7 @@
     syncFsChrome();
 
     // Expose a tiny hook so future settings can swap room art without rewriting clocks/themes.
-    window.NineLives = { SETTINGS, CURRENT_SETTING, THEMES, THEME_SCHEDULE, THEME_SCHEDULE_TZ, THEME_SCHEDULE_DEFAULT, ROOMS, CITY_TABLE, CITY_NAMES, CHAR_NAMES, locChar, displayName, periodForHour, DEFAULT_LANG, resolveLang, YOU_NAME, weatherKind, formatLocale, visitorHourCycle, roomZone, timeBlockId, hourOverride, dateOverride, virtualNow, sortOuterSlots, utcOffsetMinutes, todForRoom, effectiveWeatherKind, wxRefreshMs, setTheme, applyResolvedTheme, scheduledThemeAt, scheduledReadyThemeAt, resolveActiveTheme, readThemeOverride, writeThemeOverride, snapVisitorCity, metroHubByName, coordsForCityKey, coordsForRoom, speechLinesFor, THEME_SPEECH, THEME_FX, THEME_OVERLAY_WX, WINDOW_RECTS, VIEW_BOX, HEARTH_POS, WARM_ALT, PROP_POS, TREE_POS, roomIsCold, roomIsHot, roomColdFor, roomScene, COLD_MAX_C, METRO_HUBS, canFullscreen, fullscreenApiUsable, isIPhoneOrIPod, isIPhoneSafari, themeHasArt, visualThemeId, artFolder, sceneKey, defaultTempUnit, readTempUnit, writeTempUnit, useFahrenheit, setTempUnit, paintAllWeather };
+    window.NineLives = { SETTINGS, CURRENT_SETTING, THEMES, THEME_SCHEDULE, THEME_SCHEDULE_TZ, THEME_SCHEDULE_DEFAULT, ROOMS, CITY_TABLE, CITY_NAMES, CHAR_NAMES, locChar, displayName, periodForHour, DEFAULT_LANG, resolveLang, YOU_NAME, weatherKind, formatLocale, visitorHourCycle, roomZone, timeBlockId, hourOverride, dateOverride, virtualNow, sortOuterSlots, utcOffsetMinutes, todForRoom, effectiveWeatherKind, wxRefreshMs, setTheme, applyResolvedTheme, scheduledThemeAt, scheduledReadyThemeAt, resolveActiveTheme, readThemeOverride, writeThemeOverride, snapVisitorCity, metroHubByName, coordsForCityKey, coordsForRoom, validCoords, resolveVisitorCoords, visitorIsNeighborOf, neighborSpeechLines, extraCityCoords, speechLinesFor, THEME_SPEECH, THEME_FX, THEME_OVERLAY_WX, WINDOW_RECTS, VIEW_BOX, HEARTH_POS, WARM_ALT, PROP_POS, TREE_POS, roomIsCold, roomIsHot, roomColdFor, roomScene, COLD_MAX_C, METRO_HUBS, canFullscreen, fullscreenApiUsable, isIPhoneOrIPod, isIPhoneSafari, themeHasArt, visualThemeId, artFolder, sceneKey, defaultTempUnit, readTempUnit, writeTempUnit, useFahrenheit, setTempUnit, paintAllWeather };
   })();
   </script>
   <script>
