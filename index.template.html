@@ -1465,6 +1465,9 @@
     const THEMES = [
       { id: 'rainy',      name: 'Rainy Window',      nameKo: '비 오는 창가', status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'moonlight',  name: 'Moonlight Window',  nameKo: '달빛 창가',   status: 'ready',  linkWeather: false, linkTime: false },
+      // Male Moonlight: same nine cities as the women, Boy study-room cast
+      // (art: assets/rooms_moonlight_male). Selectable only; not in THEME_SCHEDULE.
+      { id: 'moonlightboy', name: 'Moonlight · Boy', nameKo: '달빛 창가 · Boy', status: 'ready', linkWeather: false, linkTime: false },
       { id: 'christmas',  name: 'Christmas',         nameKo: '크리스마스',  status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'snow',       name: 'Snow',              nameKo: '눈',         status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'fireplace',  name: 'Fireplace',         nameKo: '화롯불',     status: 'ready',  linkWeather: false, linkTime: false },
@@ -1508,7 +1511,7 @@
         themes: 'Themes',
         roomsLabel: 'Nine rooms, each in a different city',
         inCity: '{name} in {city}', footerRights: 'All rights reserved.', yourCity: 'Your City', yourTime: 'Your time', ytLabel: 'SuperAlex on YouTube', fsBtn: 'Full screen', fsExit: 'Exit full screen', fsHint: 'Tap for full screen', a2hsHint: 'Add to Home Screen for full screen',
-        theme: { rainy: 'Rainy Window', moonlight: 'Moonlight Window', studyroom: 'Late Night Study Room', christmas: 'Christmas', snow: 'Snow', fireplace: 'Fireplace', sunlight: 'Winter Sunlight Window', library: 'Library', cafe: 'Cafe', classroom: 'Classroom' },
+        theme: { rainy: 'Rainy Window', moonlight: 'Moonlight Window', moonlightboy: 'Moonlight · Boy', studyroom: 'Late Night Study Room', christmas: 'Christmas', snow: 'Snow', fireplace: 'Fireplace', sunlight: 'Winter Sunlight Window', library: 'Library', cafe: 'Cafe', classroom: 'Classroom' },
         wx: { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', thunder: 'Thunder' }
       },
       ko: {
@@ -1518,7 +1521,7 @@
         themes: '테마',
         roomsLabel: '서로 다른 도시에 있는 아홉 개의 방',
         inCity: '{city}의 {name}', footerRights: '모든 권리 보유.', yourCity: '당신의 도시', yourTime: '당신의 시간', ytLabel: 'YouTube의 SuperAlex', fsBtn: '전체 화면', fsExit: '전체 화면 종료', fsHint: '탭하면 전체 화면', a2hsHint: '전체 화면은 홈 화면에 추가하세요',
-        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', studyroom: '深夜 스터디 룸', christmas: '크리스마스', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
+        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가 · Boy', studyroom: '深夜 스터디 룸', christmas: '크리스마스', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
         wx: { clear: '맑음', cloudy: '흐림', fog: '안개', drizzle: '이슬비', rain: '비', snow: '눈', thunder: '천둥' }
       },
       ja: {
@@ -1528,7 +1531,7 @@
         themes: 'テーマ',
         roomsLabel: 'それぞれ違う街にある、9つの部屋',
         inCity: '{city}の{name}', footerRights: '全著作権所有.', yourCity: 'あなたの街', yourTime: 'あなたの時間', ytLabel: 'YouTubeのSuperAlex', fsBtn: '全画面', fsExit: '全画面を終了', fsHint: 'タップで全画面', a2hsHint: '全画面表示はホーム画面に追加してください',
-        theme: { rainy: '雨の窓', moonlight: '月明かりの窓', studyroom: '深夜のスタディルーム', christmas: 'クリスマス', snow: '雪', fireplace: '暖炉', sunlight: '冬の陽だまりの窓', library: '図書館', cafe: 'カフェ', classroom: '教室' },
+        theme: { rainy: '雨の窓', moonlight: '月明かりの窓', moonlightboy: '月明かりの窓 · Boy', studyroom: '深夜のスタディルーム', christmas: 'クリスマス', snow: '雪', fireplace: '暖炉', sunlight: '冬の陽だまりの窓', library: '図書館', cafe: 'カフェ', classroom: '教室' },
         wx: { clear: '晴れ', cloudy: '曇り', fog: '霧', drizzle: '霧雨', rain: '雨', snow: '雪', thunder: '雷' }
       },
       'zh-Hans': {
@@ -1538,7 +1541,7 @@
         themes: '主题',
         roomsLabel: '九个房间，各自在一座不同的城市',
         inCity: '{city}的{name}', footerRights: '版权所有。', yourCity: '你的城市', yourTime: '你的时间', ytLabel: 'YouTube 上的 SuperAlex', fsBtn: '全屏', fsExit: '退出全屏', fsHint: '点按即可全屏', a2hsHint: '添加到主屏幕即可全屏显示',
-        theme: { rainy: '雨窗', moonlight: '月光窗', studyroom: '深夜自习室', christmas: '圣诞节', snow: '雪', fireplace: '壁炉', sunlight: '冬日暖阳窗', library: '图书馆', cafe: '咖啡馆', classroom: '教室' },
+        theme: { rainy: '雨窗', moonlight: '月光窗', moonlightboy: '月光窗 · Boy', studyroom: '深夜自习室', christmas: '圣诞节', snow: '雪', fireplace: '壁炉', sunlight: '冬日暖阳窗', library: '图书馆', cafe: '咖啡馆', classroom: '教室' },
         wx: { clear: '晴', cloudy: '多云', fog: '雾', drizzle: '毛毛雨', rain: '雨', snow: '雪', thunder: '雷' }
       },
       es: {
@@ -1548,7 +1551,7 @@
         themes: 'Temas',
         roomsLabel: 'Nueve habitaciones, cada una en una ciudad distinta',
         inCity: '{name} en {city}', footerRights: 'Todos los derechos reservados.', yourCity: 'Tu ciudad', yourTime: 'Tu hora', ytLabel: 'SuperAlex en YouTube', fsBtn: 'Pantalla completa', fsExit: 'Salir de pantalla completa', fsHint: 'Toca para pantalla completa', a2hsHint: 'Añade a la pantalla de inicio para ver a pantalla completa',
-        theme: { rainy: 'Ventana lluviosa', moonlight: 'Ventana de luna', studyroom: 'Sala de estudio nocturna', christmas: 'Navidad', snow: 'Nieve', fireplace: 'Chimenea', sunlight: 'Ventana de sol invernal', library: 'Biblioteca', cafe: 'Café', classroom: 'Aula' },
+        theme: { rainy: 'Ventana lluviosa', moonlight: 'Ventana de luna', moonlightboy: 'Ventana de luna · Boy', studyroom: 'Sala de estudio nocturna', christmas: 'Navidad', snow: 'Nieve', fireplace: 'Chimenea', sunlight: 'Ventana de sol invernal', library: 'Biblioteca', cafe: 'Café', classroom: 'Aula' },
         wx: { clear: 'Despejado', cloudy: 'Nublado', fog: 'Niebla', drizzle: 'Llovizna', rain: 'Lluvia', snow: 'Nieve', thunder: 'Trueno' }
       },
       fr: {
@@ -1558,7 +1561,7 @@
         themes: 'Thèmes',
         roomsLabel: 'Neuf chambres, chacune dans une ville différente',
         inCity: '{name} à {city}', footerRights: 'Tous droits réservés.', yourCity: 'Votre ville', yourTime: 'Votre heure', ytLabel: 'SuperAlex sur YouTube', fsBtn: 'Plein écran', fsExit: 'Quitter le plein écran', fsHint: 'Touchez pour le plein écran', a2hsHint: 'Ajoutez à l’écran d’accueil pour le plein écran',
-        theme: { rainy: 'Fenêtre sous la pluie', moonlight: 'Fenêtre au clair de lune', studyroom: 'Salle d’étude de nuit', christmas: 'Noël', snow: 'Neige', fireplace: 'Cheminée', sunlight: 'Fenêtre au soleil d’hiver', library: 'Bibliothèque', cafe: 'Café', classroom: 'Salle de classe' },
+        theme: { rainy: 'Fenêtre sous la pluie', moonlight: 'Fenêtre au clair de lune', moonlightboy: 'Fenêtre au clair de lune · Boy', studyroom: 'Salle d’étude de nuit', christmas: 'Noël', snow: 'Neige', fireplace: 'Cheminée', sunlight: 'Fenêtre au soleil d’hiver', library: 'Bibliothèque', cafe: 'Café', classroom: 'Salle de classe' },
         wx: { clear: 'Clair', cloudy: 'Nuageux', fog: 'Brouillard', drizzle: 'Bruine', rain: 'Pluie', snow: 'Neige', thunder: 'Orage' }
       },
       de: {
@@ -1568,7 +1571,7 @@
         themes: 'Themen',
         roomsLabel: 'Neun Zimmer, jedes in einer anderen Stadt',
         inCity: '{name} in {city}', footerRights: 'Alle Rechte vorbehalten.', yourCity: 'Deine Stadt', yourTime: 'Deine Zeit', ytLabel: 'SuperAlex auf YouTube', fsBtn: 'Vollbild', fsExit: 'Vollbild beenden', fsHint: 'Tippen für Vollbild', a2hsHint: 'Für Vollbild zum Home-Bildschirm hinzufügen',
-        theme: { rainy: 'Regenfenster', moonlight: 'Mondscheinfenster', studyroom: 'Nächtliches Lernzimmer', christmas: 'Weihnachten', snow: 'Schnee', fireplace: 'Kamin', sunlight: 'Wintersonnenfenster', library: 'Bibliothek', cafe: 'Café', classroom: 'Klassenzimmer' },
+        theme: { rainy: 'Regenfenster', moonlight: 'Mondscheinfenster', moonlightboy: 'Mondscheinfenster · Boy', studyroom: 'Nächtliches Lernzimmer', christmas: 'Weihnachten', snow: 'Schnee', fireplace: 'Kamin', sunlight: 'Wintersonnenfenster', library: 'Bibliothek', cafe: 'Café', classroom: 'Klassenzimmer' },
         wx: { clear: 'Klar', cloudy: 'Bewölkt', fog: 'Nebel', drizzle: 'Niesel', rain: 'Regen', snow: 'Schnee', thunder: 'Gewitter' }
       },
       pt: {
@@ -1578,7 +1581,7 @@
         themes: 'Temas',
         roomsLabel: 'Nove quartos, cada um em uma cidade diferente',
         inCity: '{name} em {city}', footerRights: 'Todos os direitos reservados.', yourCity: 'Sua cidade', yourTime: 'Seu horário', ytLabel: 'SuperAlex no YouTube', fsBtn: 'Tela cheia', fsExit: 'Sair da tela cheia', fsHint: 'Toque para tela cheia', a2hsHint: 'Adicione à Tela de Início para tela cheia',
-        theme: { rainy: 'Janela na chuva', moonlight: 'Janela ao luar', studyroom: 'Sala de estudo noturna', christmas: 'Natal', snow: 'Neve', fireplace: 'Lareira', sunlight: 'Janela de sol de inverno', library: 'Biblioteca', cafe: 'Café', classroom: 'Sala de aula' },
+        theme: { rainy: 'Janela na chuva', moonlight: 'Janela ao luar', moonlightboy: 'Janela ao luar · Boy', studyroom: 'Sala de estudo noturna', christmas: 'Natal', snow: 'Neve', fireplace: 'Lareira', sunlight: 'Janela de sol de inverno', library: 'Biblioteca', cafe: 'Café', classroom: 'Sala de aula' },
         wx: { clear: 'Limpo', cloudy: 'Nublado', fog: 'Nevoeiro', drizzle: 'Garoa', rain: 'Chuva', snow: 'Neve', thunder: 'Trovão' }
       }
     };
@@ -1783,6 +1786,48 @@
     // optional dusk overrides night for 17:00–18:59.
     // Lines are gender-neutral so the character art can change without rewriting them.
     const THEME_SPEECH = {
+      "moonlightboy": {
+        "en": {
+          "day": ["headphones on", "just getting into it", "coffee first", "this track is good", "one more page", "don't check the score yet"],
+          "dusk": ["sky's going orange", "lamp on, better", "might go out later... nah"],
+          "night": ["moon looks sharp tonight", "city's still awake", "quiet's better like this", "one more match... no, one more page", "this is my hour"]
+        },
+        "ko": {
+          "day": ["헤드폰 켰다", "이제 좀 된다", "커피 먼저", "이 곡 좋다", "한 장만 더", "점수는 나중에"],
+          "dusk": ["하늘이 주황빛이다", "스탠드 켜니 낫네", "나갈까… 아니다"],
+          "night": ["오늘 달 진짜 맑다", "도시는 아직 안 잔다", "이럴 때가 제일 좋다", "한 판만… 아니, 한 장만 더", "지금이 내 시간이다"]
+        },
+        "ja": {
+          "day": ["ヘッドホンした", "そろそろ乗ってきた", "まずコーヒー", "この曲いいな", "もう1ページ", "スコアはあとで"],
+          "dusk": ["空がオレンジになってきた", "ライトつけた方がいい", "出る？ …いや、いいや"],
+          "night": ["今夜の月、きれいだ", "街はまだ起きてる", "静かな方がいい", "もう1試合…いや、もう1ページ", "今が俺の時間だ"]
+        },
+        "zh-Hans": {
+          "day": ["耳机戴上了", "状态来了", "先喝咖啡", "这首挺好", "再看一页", "分数等会儿再看"],
+          "dusk": ["天开始发橙了", "开灯更好", "要不要出去…算了"],
+          "night": ["今晚的月亮真清楚", "城里还没睡", "还是安静比较好", "再来一局…不，再看一页", "现在是我的时间"]
+        },
+        "es": {
+          "day": ["cascos puestos", "ya me estoy metiendo", "primero el café", "esta canción está bien", "una página más", "el marcador puede esperar"],
+          "dusk": ["el cielo se pone naranja", "mejor con la lámpara", "¿salgo luego?… nah"],
+          "night": ["la luna se ve nítida", "la ciudad sigue despierta", "así, en silencio, está mejor", "una partida más… no, una página más", "esta es mi hora"]
+        },
+        "fr": {
+          "day": ["casque sur les oreilles", "ça commence à bien aller", "le café d’abord", "ce morceau est bien", "encore une page", "le score attendra"],
+          "dusk": ["le ciel vire à l’orange", "mieux avec la lampe", "je sors plus tard… non"],
+          "night": ["la lune est nette ce soir", "la ville ne dort pas encore", "c’est mieux au calme", "encore une partie… non, encore une page", "c’est mon heure"]
+        },
+        "de": {
+          "day": ["Kopfhörer auf", "ich komm gerade rein", "erstmal Kaffee", "der Track ist gut", "noch eine Seite", "den Spielstand später"],
+          "dusk": ["der Himmel wird orange", "Lampe an, besser", "später raus? … nee"],
+          "night": ["der Mond ist heute klar", "die Stadt ist noch wach", "so ruhig ist’s besser", "noch ein Match… nein, noch eine Seite", "das ist meine Stunde"]
+        },
+        "pt": {
+          "day": ["fone ligado", "agora tá rendendo", "café primeiro", "essa faixa é boa", "mais uma página", "o placar espera"],
+          "dusk": ["o céu tá ficando laranja", "melhor com o abajur", "sair depois? … não"],
+          "night": ["a lua tá nítida hoje", "a cidade ainda não dormiu", "assim, no silêncio, é melhor", "mais uma partida… não, mais uma página", "essa é a minha hora"]
+        }
+      },
       "library": {"en": {"day": ["the reading room is so quiet", "found the book I needed", "one more chapter here", "the radiators are ticking", "returning these later"], "night": ["the library lamps are glowing", "almost closing time", "just one more page", "quiet stacks tonight"]}, "ko": {"day": ["열람실이 정말 조용해", "찾던 책 드디어 찾았다", "여기서 한 챕터만 더", "책 냄새 좋다", "이건 이따 반납해야지"], "night": ["도서관 스탠드 불빛 예쁘다", "곧 문 닫을 시간이네", "딱 한 페이지만 더", "오늘 밤 서가가 조용해"]}, "ja": {"day": ["閲覧室がとても静か", "探してた本、見つけた", "ここでもう一章だけ", "本の匂いが落ち着く", "これはあとで返却"], "night": ["図書館のランプがあたたかい", "もうすぐ閉館の時間", "あと一ページだけ", "今夜の書架は静か"]}, "zh-Hans": {"day": ["阅览室好安静", "终于找到想要的书了", "在这里再读一章", "书香真让人安心", "这些待会儿再还"], "night": ["图书馆的台灯好温暖", "快到闭馆时间了", "就再读一页", "今晚书架间好安静"]}, "es": {"day": ["la sala de lectura está muy tranquila", "encontré el libro que buscaba", "un capítulo más aquí", "me encanta el olor a libros", "los devuelvo luego"], "night": ["las lámparas de la biblioteca brillan", "ya casi cierran", "solo una página más", "qué silencio entre los estantes"]}, "fr": {"day": ["la salle de lecture est si calme", "j'ai trouvé le livre qu'il me fallait", "encore un chapitre ici", "j'adore l'odeur des livres", "je les rends plus tard"], "night": ["les lampes de la bibliothèque brillent", "bientôt l'heure de fermeture", "juste une page de plus", "les rayons sont silencieux ce soir"]}, "de": {"day": ["im Lesesaal ist es so still", "das Buch hab ich gefunden", "noch ein Kapitel hier", "ich mag den Bücherduft", "die bringe ich später zurück"], "night": ["die Bibliothekslampen leuchten", "gleich wird geschlossen", "nur noch eine Seite", "heute Abend ist es ruhig zwischen den Regalen"]}, "pt": {"day": ["a sala de leitura está tão quieta", "achei o livro que eu queria", "mais um capítulo aqui", "adoro o cheiro de livro", "devolvo esses depois"], "night": ["as luminárias da biblioteca brilham", "já vai fechar", "só mais uma página", "as estantes estão quietas hoje"]}},
       "cafe": {"en": {"day": ["this latte is perfect", "one more refill", "love the cafe playlist", "a croissant break", "best corner seat"], "night": ["the cafe lights are so cozy", "one last cocoa", "almost closing", "warm mug, quiet street"]}, "ko": {"day": ["라떼 완벽해", "리필 한 잔만 더", "카페 음악 좋다", "크루아상 타임", "창가 자리 최고"], "night": ["카페 조명 너무 아늑해", "마지막으로 핫초코 한 잔", "곧 마감이네", "따뜻한 머그잔, 조용한 거리"]}, "ja": {"day": ["このラテ最高", "おかわりもう一杯", "カフェの音楽がいい", "クロワッサン休憩", "窓際の席がいちばん"], "night": ["カフェの灯りがあったかい", "最後にココアを一杯", "もうすぐ閉店", "あったかいマグと静かな通り"]}, "zh-Hans": {"day": ["这杯拿铁刚刚好", "再续一杯", "咖啡馆的歌真好听", "来个可颂歇一下", "靠窗的位置最棒"], "night": ["咖啡馆的灯好温馨", "最后一杯热可可", "快打烊了", "暖暖的杯子，安静的街"]}, "es": {"day": ["este latte está perfecto", "un café más", "me gusta la música de aquí", "pausa de cruasán", "el mejor rincón"], "night": ["las luces del café son tan acogedoras", "un último chocolate", "ya casi cierran", "taza caliente, calle tranquila"]}, "fr": {"day": ["ce latte est parfait", "encore une tasse", "j'aime la musique du café", "pause croissant", "le meilleur coin du café"], "night": ["les lumières du café sont si douces", "un dernier chocolat chaud", "ça va bientôt fermer", "tasse chaude, rue calme"]}, "de": {"day": ["dieser Latte ist perfekt", "noch eine Tasse", "die Café-Musik ist schön", "Croissant-Pause", "bester Eckplatz"], "night": ["das Café-Licht ist so gemütlich", "noch ein letzter Kakao", "gleich ist Schluss", "warme Tasse, stille Straße"]}, "pt": {"day": ["esse latte está perfeito", "mais uma xícara", "adoro a música do café", "pausa pro croissant", "o melhor cantinho"], "night": ["as luzes do café são tão aconchegantes", "um último chocolate quente", "já vai fechar", "caneca quente, rua tranquila"]}},
       "classroom": {"en": {"day": ["notes from today's class", "quiz tomorrow, review now", "the chalkboard is full", "study group after lunch", "almost got this formula"], "night": ["the classroom is empty now", "staying late to review", "last problem set", "quiet hallways tonight"]}, "ko": {"day": ["오늘 수업 필기 정리", "내일 쪽지 시험, 지금 복습", "칠판이 꽉 찼어", "점심 먹고 스터디", "이 공식 거의 이해했어"], "night": ["교실이 텅 비었네", "남아서 복습 중", "마지막 문제 풀이", "오늘 밤 복도가 조용해"]}, "ja": {"day": ["今日の授業のノート整理", "明日小テスト、今のうちに復習", "黒板がいっぱい", "お昼のあとに勉強会", "この公式、もう少しでわかる"], "night": ["教室が空っぽ", "残って復習中", "最後の問題", "今夜の廊下は静か"]}, "zh-Hans": {"day": ["整理今天的课堂笔记", "明天小测，现在复习", "黑板写满了", "午饭后学习小组", "这个公式快懂了"], "night": ["教室空荡荡的", "留下来复习", "最后一道题", "今晚走廊好安静"]}, "es": {"day": ["apuntes de la clase de hoy", "examen mañana, repaso ahora", "la pizarra está llena", "grupo de estudio después de comer", "ya casi entiendo esta fórmula"], "night": ["el aula ya está vacía", "me quedo a repasar", "el último ejercicio", "pasillos tranquilos esta noche"]}, "fr": {"day": ["les notes du cours d'aujourd'hui", "contrôle demain, on révise", "le tableau est plein", "groupe de travail après le déjeuner", "je comprends presque cette formule"], "night": ["la salle de classe est vide", "je reste réviser", "le dernier exercice", "couloirs calmes ce soir"]}, "de": {"day": ["Notizen aus der heutigen Stunde", "morgen Test, jetzt wiederholen", "die Tafel ist voll", "Lerngruppe nach dem Mittag", "die Formel hab ich fast"], "night": ["das Klassenzimmer ist leer", "ich bleibe noch zum Lernen", "die letzte Aufgabe", "stille Flure heute Abend"]}, "pt": {"day": ["anotações da aula de hoje", "prova amanhã, revisão agora", "o quadro está cheio", "grupo de estudo depois do almoço", "quase entendi essa fórmula"], "night": ["a sala de aula está vazia", "fiquei pra revisar", "o último exercício", "corredores quietos hoje à noite"]}},
@@ -2587,7 +2632,38 @@
       { city: 'Mexico City', backup: 'Bogotá',       tz: 'America/Mexico_City', backupTz: 'America/Bogota',      lat: 19.43, lon: -99.13,  backupLat: 4.71,  backupLon: -74.07, character: 'Mateo',  region: 'Mexico' },
       { city: 'Lagos',       backup: 'Accra',        tz: 'Africa/Lagos',        backupTz: 'Africa/Accra',        lat: 6.52,  lon: 3.38,    backupLat: 5.60,  backupLon: -0.19,  character: 'Tobi',   region: 'Nigeria' }
     ];
-    function castForTheme(id) { return id === STUDY_THEME_ID ? 'study' : 'base'; }
+    const MOONBOY_THEME_ID = 'moonlightboy';
+    const MOONBOY_CHARS = { r01: 'Julian', r02: 'Callum', r03: 'Emre', r04: 'Jiho', r05: 'Kai', r06: 'Tane', r07: 'Arjun', r08: 'Mateo', r09: 'Tobi' };
+    const BASE_CHARS = { r01: 'Mia', r02: 'Sora', r03: 'Hana', r04: 'Lani', r05: 'Aya', r06: 'Nao', r07: 'Lin', r08: 'Mio', r09: 'Coco' };
+    function cityCastForTheme(id) { return id === STUDY_THEME_ID ? 'study' : 'base'; }
+    function castForTheme(id) { return cityCastForTheme(id); }
+    function characterNameForId(id) {
+      if (currentTheme === MOONBOY_THEME_ID) return MOONBOY_CHARS[id] || BASE_CHARS[id];
+      return BASE_CHARS[id];
+    }
+    function applyCastNames() {
+      // Study-room already swapped CITY_TABLE (cities + names) at load.
+      if (ACTIVE_CAST === 'study') return;
+      const map = (currentTheme === MOONBOY_THEME_ID) ? MOONBOY_CHARS : BASE_CHARS;
+      CITY_TABLE.forEach(function (c) {
+        if (map[c.id]) c.character = map[c.id];
+      });
+      if (typeof currentLayout !== 'undefined' && currentLayout) {
+        currentLayout.forEach(function (room) {
+          if (!room || room.visitor) return;
+          if (map[room.id]) room.name = map[room.id];
+        });
+      }
+      if (typeof tiles !== 'undefined' && tiles && tiles.length && typeof labelTile === 'function') {
+        tiles.forEach(function (tile) {
+          if (!tile || !tile.room || tile.room.visitor) return;
+          if (map[tile.room.id]) {
+            tile.room.name = map[tile.room.id];
+            labelTile(tile);
+          }
+        });
+      }
+    }
     const ACTIVE_CAST = (function () {
       try {
         const q = new URLSearchParams(window.location.search).get('theme');
@@ -2610,7 +2686,7 @@
     const MEDIA = null;
 
     const PLACE_SETS = { library: 'rooms_library', cafe: 'rooms_cafe', classroom: 'rooms_classroom' };
-    const STILL_ONLY_SETS = { rooms_library: true, rooms_cafe: true, rooms_classroom: true };
+    const STILL_ONLY_SETS = { rooms_library: true, rooms_cafe: true, rooms_classroom: true, rooms_moonlight_male: true };
     // Scenes in these sets that have a loop (all four scenes since Nov 26).
     const ALL_SCENES = { desk: true, dark: true, off: true, bed: true };
     const LOOP_SCENES = { rooms_library: ALL_SCENES, rooms_cafe: ALL_SCENES, rooms_classroom: ALL_SCENES };
@@ -2619,6 +2695,7 @@
       // Every other theme uses the base (dry) set, including themes
       // that do not yet have their own art.
       if (currentTheme === 'studyroom') return 'rooms_male';
+      if (currentTheme === 'moonlightboy') return 'rooms_moonlight_male';
       // Library / Cafe / Classroom: the nine women in a real library, cafe or
       // classroom (own stills per scene; no loops, see STILL_ONLY_SETS).
       if (PLACE_SETS[currentTheme]) return PLACE_SETS[currentTheme];
@@ -3017,8 +3094,11 @@
       return cell;
     }
     function primaryOccupant(c) {
+      const charName = (typeof characterNameForId === 'function' && ACTIVE_CAST !== 'study')
+        ? (characterNameForId(c.id) || c.character)
+        : c.character;
       return {
-        id: c.id, name: c.character, city: locName(c.city), cityKey: c.city,
+        id: c.id, name: charName, city: locName(c.city), cityKey: c.city,
         region: c.region, tz: c.tz, visitor: false, isBackup: false
       };
     }
@@ -4132,6 +4212,7 @@
     }
     function visualThemeId(id) {
       const want = id || currentTheme;
+      if (want === 'moonlightboy') return 'moonlight';
       return themeHasArt(want) ? want : 'rainy';
     }
     function zonedTimeToUtcMs(stamp, tz) {
@@ -4244,6 +4325,7 @@
       }
       const prevArt = artFolder();
       currentTheme = cfg.id;
+      try { applyCastNames(); } catch (e) {}
       const nextArt = artFolder();
       try {
         document.documentElement.dataset.theme = currentTheme;
@@ -4566,7 +4648,7 @@
       if (neighborLines.length) lines = neighborLines.concat(lines);
       const vtheme = visualThemeId(currentTheme);
       const moonlight = vtheme === 'moonlight';
-      const thSpeech = THEME_SPEECH[vtheme];
+      const thSpeech = THEME_SPEECH[currentTheme] || THEME_SPEECH[vtheme];
       if (thSpeech) {
         // Overlay winter themes: no rain talk, no other theme's talk; only
         // that theme's own lines in the weather-speech blocks.
@@ -4582,7 +4664,7 @@
         if (WX_SPEECH_BLOCKS[block]) {
           let themed = (vtheme === 'snow' && !cold && THEME_SPEECH.fireplace) ? pick(THEME_SPEECH.fireplace) : pick(thSpeech);
           lines = lines.concat(themed);
-          if (vtheme !== 'fireplace' && THEME_SPEECH.fireplace) lines = lines.concat(pick(THEME_SPEECH.fireplace).slice(0, 2));
+          if (vtheme !== 'fireplace' && currentTheme !== 'moonlightboy' && vtheme !== 'moonlight' && THEME_SPEECH.fireplace) lines = lines.concat(pick(THEME_SPEECH.fireplace).slice(0, 2));
         }
         if (!cold) lines = lines.filter(function (line) { return !SNOW_WORD.test(line); });
         return lines;
@@ -5721,3 +5803,4 @@
   </script>
 </body>
 </html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="a25288ee-fcef-4f38-8a72-a3d5c134bdf1" data-app-host="app.netlify.com" data-account-tier="free"></script>
