@@ -1475,7 +1475,7 @@
       { id: 'sunlight',   name: 'Winter Sunlight Window', nameKo: '겨울 햇살 창가', status: 'ready', linkWeather: false, linkTime: false },
       // Late Night Study Room: separate male cast (CITY_TABLE swapped at load, see STUDY_CAST),
       // own art set assets/rooms_male. Selectable only; not in THEME_SCHEDULE (no auto date).
-      { id: 'studyroom',  name: 'Late Night Study Room', nameKo: '深夜 스터디 룸', status: 'ready', linkWeather: false, linkTime: false },
+      { id: 'studyroom',  name: 'Late Night Study Room', nameKo: '심야 스터디 룸', status: 'ready', linkWeather: false, linkTime: false },
       // Library / Cafe / Classroom: the original nine studying in a real library,
       // cafe or classroom of their city (assets/rooms_<theme>, stills only). Selectable only.
       { id: 'library',    name: 'Library',           nameKo: '도서관',     status: 'ready', linkWeather: false, linkTime: false },
@@ -1522,7 +1522,7 @@
         themes: '테마',
         roomsLabel: '서로 다른 도시에 있는 아홉 개의 방',
         inCity: '{city}의 {name}', footerRights: '모든 권리 보유.', yourCity: '당신의 도시', yourTime: '당신의 시간', ytLabel: 'YouTube의 SuperAlex', fsBtn: '전체 화면', fsExit: '전체 화면 종료', fsHint: '탭하면 전체 화면', a2hsHint: '전체 화면은 홈 화면에 추가하세요',
-        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가', studyroom: '深夜 스터디 룸', christmas: '크리스마스', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
+        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가', studyroom: '심야 스터디 룸', christmas: '크리스마스', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
         wx: { clear: '맑음', cloudy: '흐림', fog: '안개', drizzle: '이슬비', rain: '비', snow: '눈', thunder: '천둥' }
       },
       ja: {
@@ -2629,7 +2629,7 @@
       { city: 'São Paulo',    backup: 'Buenos Aires', tz: 'America/Sao_Paulo',                backupTz: 'America/Argentina/Buenos_Aires',   lat: -23.55,lon: -46.63,  backupLat: -34.60,backupLon: -58.38, id: 'r08', character: 'Mio',  region: 'Brazil',    slot: 7 },
       { city: 'Dubai',        backup: 'Muscat',       tz: 'Asia/Dubai',                       backupTz: 'Asia/Muscat',                      lat: 25.20, lon: 55.27,   backupLat: 23.59, backupLon: 58.38,  id: 'r09', character: 'Coco', region: 'UAE',       slot: 8 }
     ];
-    // Late Night Study Room (深夜 스터디 룸): a separate cast in its own cities. The
+    // Late Night Study Room (심야 스터디 룸): a separate cast in its own cities. The
     // cast is chosen once at load (?theme= or the saved theme); switching to or
     // from this theme reloads the page (see setTheme) so layout, weather and
     // clocks all rebuild from the right CITY_TABLE. Same ids/slots/art framing.
