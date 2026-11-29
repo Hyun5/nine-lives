@@ -1,3 +1,6 @@
+# Always run `npm ci` here before `netlify deploy`.
+# node_modules is gitignored; without @netlify/blobs the function bundler
+# leaves a bare import and /stats and /api/hit fail with ERR_MODULE_NOT_FOUND.
 [build]
   publish = "."
   functions = "netlify/functions"

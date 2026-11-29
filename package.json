@@ -1,1 +1,11 @@
-{ "name": "nine-lives", "private": true, "type": "module", "dependencies": { "@netlify/blobs": "^8.1.0" } }
+{
+  "name": "nine-lives",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "npm ci && npx -y netlify-cli deploy --prod --dir . --skip-functions-cache --site a25288ee-fcef-4f38-8a72-a3d5c134bdf1"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
