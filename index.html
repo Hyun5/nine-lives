@@ -569,6 +569,7 @@
       line-height: 1.4;
       color: #d8d2e8;
     }
+    .theme-now .theme-cast { margin-left: 0.25em; vertical-align: 0.12em; }
     .theme-pick.is-radio {
       align-items: center;
       gap: 8px;
@@ -1467,7 +1468,7 @@
       { id: 'moonlight',  name: 'Moonlight Window',  nameKo: '달빛 창가',   status: 'ready',  linkWeather: false, linkTime: false },
       // Male Moonlight: same nine cities as the women, Boy study-room cast
       // (art: assets/rooms_moonlight_male). Selectable only; not in THEME_SCHEDULE.
-      { id: 'moonlightboy', name: 'Moonlight · Boy', nameKo: '달빛 창가 · Boy', status: 'ready', linkWeather: false, linkTime: false },
+      { id: 'moonlightboy', name: 'Moonlight Window', nameKo: '달빛 창가', status: 'ready', linkWeather: false, linkTime: false },
       { id: 'christmas',  name: 'Christmas',         nameKo: '크리스마스',  status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'snow',       name: 'Snow',              nameKo: '눈',         status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'fireplace',  name: 'Fireplace',         nameKo: '화롯불',     status: 'ready',  linkWeather: false, linkTime: false },
@@ -1511,7 +1512,7 @@
         themes: 'Themes',
         roomsLabel: 'Nine rooms, each in a different city',
         inCity: '{name} in {city}', footerRights: 'All rights reserved.', yourCity: 'Your City', yourTime: 'Your time', ytLabel: 'SuperAlex on YouTube', fsBtn: 'Full screen', fsExit: 'Exit full screen', fsHint: 'Tap for full screen', a2hsHint: 'Add to Home Screen for full screen',
-        theme: { rainy: 'Rainy Window', moonlight: 'Moonlight Window', moonlightboy: 'Moonlight · Boy', studyroom: 'Late Night Study Room', christmas: 'Christmas', snow: 'Snow', fireplace: 'Fireplace', sunlight: 'Winter Sunlight Window', library: 'Library', cafe: 'Cafe', classroom: 'Classroom' },
+        theme: { rainy: 'Rainy Window', moonlight: 'Moonlight Window', moonlightboy: 'Moonlight Window', studyroom: 'Late Night Study Room', christmas: 'Christmas', snow: 'Snow', fireplace: 'Fireplace', sunlight: 'Winter Sunlight Window', library: 'Library', cafe: 'Cafe', classroom: 'Classroom' },
         wx: { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', thunder: 'Thunder' }
       },
       ko: {
@@ -1521,7 +1522,7 @@
         themes: '테마',
         roomsLabel: '서로 다른 도시에 있는 아홉 개의 방',
         inCity: '{city}의 {name}', footerRights: '모든 권리 보유.', yourCity: '당신의 도시', yourTime: '당신의 시간', ytLabel: 'YouTube의 SuperAlex', fsBtn: '전체 화면', fsExit: '전체 화면 종료', fsHint: '탭하면 전체 화면', a2hsHint: '전체 화면은 홈 화면에 추가하세요',
-        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가 · Boy', studyroom: '深夜 스터디 룸', christmas: '크리스마스', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
+        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가', studyroom: '深夜 스터디 룸', christmas: '크리스마스', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
         wx: { clear: '맑음', cloudy: '흐림', fog: '안개', drizzle: '이슬비', rain: '비', snow: '눈', thunder: '천둥' }
       },
       ja: {
@@ -1531,7 +1532,7 @@
         themes: 'テーマ',
         roomsLabel: 'それぞれ違う街にある、9つの部屋',
         inCity: '{city}の{name}', footerRights: '全著作権所有.', yourCity: 'あなたの街', yourTime: 'あなたの時間', ytLabel: 'YouTubeのSuperAlex', fsBtn: '全画面', fsExit: '全画面を終了', fsHint: 'タップで全画面', a2hsHint: '全画面表示はホーム画面に追加してください',
-        theme: { rainy: '雨の窓', moonlight: '月明かりの窓', moonlightboy: '月明かりの窓 · Boy', studyroom: '深夜のスタディルーム', christmas: 'クリスマス', snow: '雪', fireplace: '暖炉', sunlight: '冬の陽だまりの窓', library: '図書館', cafe: 'カフェ', classroom: '教室' },
+        theme: { rainy: '雨の窓', moonlight: '月明かりの窓', moonlightboy: '月明かりの窓', studyroom: '深夜のスタディルーム', christmas: 'クリスマス', snow: '雪', fireplace: '暖炉', sunlight: '冬の陽だまりの窓', library: '図書館', cafe: 'カフェ', classroom: '教室' },
         wx: { clear: '晴れ', cloudy: '曇り', fog: '霧', drizzle: '霧雨', rain: '雨', snow: '雪', thunder: '雷' }
       },
       'zh-Hans': {
@@ -1541,7 +1542,7 @@
         themes: '主题',
         roomsLabel: '九个房间，各自在一座不同的城市',
         inCity: '{city}的{name}', footerRights: '版权所有。', yourCity: '你的城市', yourTime: '你的时间', ytLabel: 'YouTube 上的 SuperAlex', fsBtn: '全屏', fsExit: '退出全屏', fsHint: '点按即可全屏', a2hsHint: '添加到主屏幕即可全屏显示',
-        theme: { rainy: '雨窗', moonlight: '月光窗', moonlightboy: '月光窗 · Boy', studyroom: '深夜自习室', christmas: '圣诞节', snow: '雪', fireplace: '壁炉', sunlight: '冬日暖阳窗', library: '图书馆', cafe: '咖啡馆', classroom: '教室' },
+        theme: { rainy: '雨窗', moonlight: '月光窗', moonlightboy: '月光窗', studyroom: '深夜自习室', christmas: '圣诞节', snow: '雪', fireplace: '壁炉', sunlight: '冬日暖阳窗', library: '图书馆', cafe: '咖啡馆', classroom: '教室' },
         wx: { clear: '晴', cloudy: '多云', fog: '雾', drizzle: '毛毛雨', rain: '雨', snow: '雪', thunder: '雷' }
       },
       es: {
@@ -1551,7 +1552,7 @@
         themes: 'Temas',
         roomsLabel: 'Nueve habitaciones, cada una en una ciudad distinta',
         inCity: '{name} en {city}', footerRights: 'Todos los derechos reservados.', yourCity: 'Tu ciudad', yourTime: 'Tu hora', ytLabel: 'SuperAlex en YouTube', fsBtn: 'Pantalla completa', fsExit: 'Salir de pantalla completa', fsHint: 'Toca para pantalla completa', a2hsHint: 'Añade a la pantalla de inicio para ver a pantalla completa',
-        theme: { rainy: 'Ventana lluviosa', moonlight: 'Ventana de luna', moonlightboy: 'Ventana de luna · Boy', studyroom: 'Sala de estudio nocturna', christmas: 'Navidad', snow: 'Nieve', fireplace: 'Chimenea', sunlight: 'Ventana de sol invernal', library: 'Biblioteca', cafe: 'Café', classroom: 'Aula' },
+        theme: { rainy: 'Ventana lluviosa', moonlight: 'Ventana de luna', moonlightboy: 'Ventana de luna', studyroom: 'Sala de estudio nocturna', christmas: 'Navidad', snow: 'Nieve', fireplace: 'Chimenea', sunlight: 'Ventana de sol invernal', library: 'Biblioteca', cafe: 'Café', classroom: 'Aula' },
         wx: { clear: 'Despejado', cloudy: 'Nublado', fog: 'Niebla', drizzle: 'Llovizna', rain: 'Lluvia', snow: 'Nieve', thunder: 'Trueno' }
       },
       fr: {
@@ -1561,7 +1562,7 @@
         themes: 'Thèmes',
         roomsLabel: 'Neuf chambres, chacune dans une ville différente',
         inCity: '{name} à {city}', footerRights: 'Tous droits réservés.', yourCity: 'Votre ville', yourTime: 'Votre heure', ytLabel: 'SuperAlex sur YouTube', fsBtn: 'Plein écran', fsExit: 'Quitter le plein écran', fsHint: 'Touchez pour le plein écran', a2hsHint: 'Ajoutez à l’écran d’accueil pour le plein écran',
-        theme: { rainy: 'Fenêtre sous la pluie', moonlight: 'Fenêtre au clair de lune', moonlightboy: 'Fenêtre au clair de lune · Boy', studyroom: 'Salle d’étude de nuit', christmas: 'Noël', snow: 'Neige', fireplace: 'Cheminée', sunlight: 'Fenêtre au soleil d’hiver', library: 'Bibliothèque', cafe: 'Café', classroom: 'Salle de classe' },
+        theme: { rainy: 'Fenêtre sous la pluie', moonlight: 'Fenêtre au clair de lune', moonlightboy: 'Fenêtre au clair de lune', studyroom: 'Salle d’étude de nuit', christmas: 'Noël', snow: 'Neige', fireplace: 'Cheminée', sunlight: 'Fenêtre au soleil d’hiver', library: 'Bibliothèque', cafe: 'Café', classroom: 'Salle de classe' },
         wx: { clear: 'Clair', cloudy: 'Nuageux', fog: 'Brouillard', drizzle: 'Bruine', rain: 'Pluie', snow: 'Neige', thunder: 'Orage' }
       },
       de: {
@@ -1571,7 +1572,7 @@
         themes: 'Themen',
         roomsLabel: 'Neun Zimmer, jedes in einer anderen Stadt',
         inCity: '{name} in {city}', footerRights: 'Alle Rechte vorbehalten.', yourCity: 'Deine Stadt', yourTime: 'Deine Zeit', ytLabel: 'SuperAlex auf YouTube', fsBtn: 'Vollbild', fsExit: 'Vollbild beenden', fsHint: 'Tippen für Vollbild', a2hsHint: 'Für Vollbild zum Home-Bildschirm hinzufügen',
-        theme: { rainy: 'Regenfenster', moonlight: 'Mondscheinfenster', moonlightboy: 'Mondscheinfenster · Boy', studyroom: 'Nächtliches Lernzimmer', christmas: 'Weihnachten', snow: 'Schnee', fireplace: 'Kamin', sunlight: 'Wintersonnenfenster', library: 'Bibliothek', cafe: 'Café', classroom: 'Klassenzimmer' },
+        theme: { rainy: 'Regenfenster', moonlight: 'Mondscheinfenster', moonlightboy: 'Mondscheinfenster', studyroom: 'Nächtliches Lernzimmer', christmas: 'Weihnachten', snow: 'Schnee', fireplace: 'Kamin', sunlight: 'Wintersonnenfenster', library: 'Bibliothek', cafe: 'Café', classroom: 'Klassenzimmer' },
         wx: { clear: 'Klar', cloudy: 'Bewölkt', fog: 'Nebel', drizzle: 'Niesel', rain: 'Regen', snow: 'Schnee', thunder: 'Gewitter' }
       },
       pt: {
@@ -1581,7 +1582,7 @@
         themes: 'Temas',
         roomsLabel: 'Nove quartos, cada um em uma cidade diferente',
         inCity: '{name} em {city}', footerRights: 'Todos os direitos reservados.', yourCity: 'Sua cidade', yourTime: 'Seu horário', ytLabel: 'SuperAlex no YouTube', fsBtn: 'Tela cheia', fsExit: 'Sair da tela cheia', fsHint: 'Toque para tela cheia', a2hsHint: 'Adicione à Tela de Início para tela cheia',
-        theme: { rainy: 'Janela na chuva', moonlight: 'Janela ao luar', moonlightboy: 'Janela ao luar · Boy', studyroom: 'Sala de estudo noturna', christmas: 'Natal', snow: 'Neve', fireplace: 'Lareira', sunlight: 'Janela de sol de inverno', library: 'Biblioteca', cafe: 'Café', classroom: 'Sala de aula' },
+        theme: { rainy: 'Janela na chuva', moonlight: 'Janela ao luar', moonlightboy: 'Janela ao luar', studyroom: 'Sala de estudo noturna', christmas: 'Natal', snow: 'Neve', fireplace: 'Lareira', sunlight: 'Janela de sol de inverno', library: 'Biblioteca', cafe: 'Café', classroom: 'Sala de aula' },
         wx: { clear: 'Limpo', cloudy: 'Nublado', fog: 'Nevoeiro', drizzle: 'Garoa', rain: 'Chuva', snow: 'Neve', thunder: 'Trovão' }
       }
     };
@@ -2531,10 +2532,22 @@
       }
     };
 
+    function themeTitleId(id) {
+      // Boy variants keep the female theme's title; the Boy pill is added in the UI.
+      return (id === 'moonlightboy') ? 'moonlight' : id;
+    }
+    function isBoyTheme(id) { return id === 'moonlightboy' || id === 'studyroom'; }
+    function boyBadge() {
+      const k = document.createElement('span');
+      k.className = 'theme-cast';
+      k.textContent = 'Boy';
+      return k;
+    }
     function themeNames(id) {
       const s = t();
-      const row = THEMES.filter(function (x) { return x.id === id; })[0];
-      const local = (s.theme && s.theme[id]) || (row && row.name) || id;
+      const titleId = themeTitleId(id);
+      const row = THEMES.filter(function (x) { return x.id === titleId; })[0] || THEMES.filter(function (x) { return x.id === id; })[0];
+      const local = (s.theme && (s.theme[titleId] || s.theme[id])) || (row && row.name) || id;
       const ko = row ? row.nameKo : '';
       if (currentLang === 'ko') return { main: ko || local, extra: row ? row.name : '' };
       return { main: local, extra: ko };
@@ -3947,7 +3960,7 @@
       const s = t();
       const scheduledId = scheduledThemeAt(virtualNow());
       const activeId = resolveActiveTheme();
-      const renderedId = visualThemeId(activeId);
+      const visualId = visualThemeId(activeId);
       const overrideId = readThemeOverride();
       const q = themeQuery();
       const autoOn = !q && !overrideId;
@@ -3960,20 +3973,40 @@
       const status = document.createElement('div');
       status.className = 'theme-now';
       status.id = 'themeNowShowing';
-      const shownName = themeNames(renderedId).main;
       const activeComing = !!(themeConfig(activeId) && themeConfig(activeId).status === 'coming');
-      let statusText;
-      if (overrideId) {
-        statusText = (s.themeNowShowing || 'Now showing: {name}').replace('{name}', shownName) +
-          ' (' + (s.themeYourPick || 'your pick') + ')';
-      } else if (activeComing && renderedId !== activeId) {
-        statusText = (s.themeNowShowingSoon || 'Now showing: {shown} ({upcoming} coming soon)')
-          .replace('{shown}', shownName)
-          .replace('{upcoming}', themeNames(activeId).main);
-      } else {
-        statusText = (s.themeNowShowing || 'Now showing: {name}').replace('{name}', shownName);
+      // visualThemeId maps moonlightboy → moonlight for art; the status line
+      // uses the real theme id so the Boy pill can appear.
+      const shownId = (activeComing && visualId !== activeId) ? visualId : activeId;
+      const shownName = themeNames(shownId).main;
+      function appendNamedTheme(el, themeId, name) {
+        el.appendChild(document.createTextNode(name));
+        if (isBoyTheme(themeId)) {
+          el.appendChild(document.createTextNode(' '));
+          el.appendChild(boyBadge());
+        }
       }
-      status.textContent = statusText;
+      function fillThemeTemplate(el, tpl, tokens) {
+        const re = /\{(name|shown|upcoming)\}/g;
+        let last = 0, m;
+        while ((m = re.exec(tpl))) {
+          if (m.index > last) el.appendChild(document.createTextNode(tpl.slice(last, m.index)));
+          const tok = tokens[m[1]];
+          if (tok) appendNamedTheme(el, tok.id, tok.text);
+          last = re.lastIndex;
+        }
+        if (last < tpl.length) el.appendChild(document.createTextNode(tpl.slice(last)));
+      }
+      if (overrideId) {
+        fillThemeTemplate(status, s.themeNowShowing || 'Now showing: {name}', { name: { id: shownId, text: shownName } });
+        status.appendChild(document.createTextNode(' (' + (s.themeYourPick || 'your pick') + ')'));
+      } else if (activeComing && shownId !== activeId) {
+        fillThemeTemplate(status, s.themeNowShowingSoon || 'Now showing: {shown} ({upcoming} coming soon)', {
+          shown: { id: shownId, text: shownName },
+          upcoming: { id: activeId, text: themeNames(activeId).main }
+        });
+      } else {
+        fillThemeTemplate(status, s.themeNowShowing || 'Now showing: {name}', { name: { id: shownId, text: shownName } });
+      }
       slot.appendChild(status);
       const list = document.createElement('div');
       list.className = 'theme-picker';
@@ -4011,7 +4044,7 @@
         b.appendChild(name);
         const parts = [];
         if (id !== 'auto' && id === scheduledId) parts.push(weekBadge());
-        if (id === STUDY_THEME_ID) { const k = document.createElement('span'); k.className = 'theme-cast'; k.textContent = 'Boy'; parts.push(k); }
+        if (isBoyTheme(id)) parts.push(boyBadge());
         appendMeta(b, parts);
         b.addEventListener('click', function (e) {
           if (e && e.stopPropagation) e.stopPropagation();
@@ -4033,6 +4066,7 @@
         row.appendChild(name);
         const parts = [];
         if (id === scheduledId) parts.push(weekBadge());
+        if (isBoyTheme(id)) parts.push(boyBadge());
         const soon = document.createElement('span');
         soon.className = 'soon';
         soon.textContent = s.comingSoon || 'Coming soon';
