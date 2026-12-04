@@ -3804,6 +3804,8 @@
       if (!vid) return;
       const scene = sceneKey(period);
       const set = artFolder();
+      // Christmas Lounge parks the grid (display:none): never decode nine mp4 loops behind it (iOS WebKit memory).
+      if (currentTheme === 'christmaslounge') { unloadVideo(tile); return; }
       if (STILL_ONLY_SETS[set] && !((LOOP_SCENES[set] || {})[scene])) { unloadVideo(tile); return; }
       const url = asset(tile.room.id + '_' + scene + '.mp4');
       const poster = asset(tile.room.id + '_' + scene + '.jpg');
@@ -4357,10 +4359,9 @@
       document.documentElement.dataset.lounge = on ? '1' : '0';
       try {
         (typeof tiles !== 'undefined' && tiles ? tiles : []).forEach(function (tile) {
-          const v = tile && tile.vid;
-          if (!v) return;
-          if (on) { try { v.pause(); } catch (e1) {} }
-          else if (v.classList.contains('on')) { const pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); }
+          if (!tile || !tile.vid) return;
+          if (on) { unloadVideo(tile); }                       // free the hidden grid's video decoders while the lounge shows
+          else if (tile.el && tile.el.dataset.period) { loadSceneVideo(tile, tile.el.dataset.period); }
         });
       } catch (e) {}
       if (!on) { if (window.NineLounge) window.NineLounge.stop(); return; }
@@ -4368,10 +4369,10 @@
       if (loungeLoading) return;
       loungeLoading = true;
       const css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=2';
+      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=3';
       document.head.appendChild(css);
       const js = document.createElement('script');
-      js.src = 'assets/christmas_lounge/lounge.js?v=2';
+      js.src = 'assets/christmas_lounge/lounge.js?v=3';
       js.onload = function () { loungeLoading = false; if (currentTheme === 'christmaslounge' && window.NineLounge) window.NineLounge.start(); };
       js.onerror = function () { loungeLoading = false; };
       document.head.appendChild(js);

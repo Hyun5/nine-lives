@@ -30,7 +30,8 @@
 
   var built = false, running = false, raf = 0;
   var root, stage, cv, cx, nat, lab, bubEl, nameEl, hudEl, cap, capName, capText, panelEl, tog, lblEl, barEl, btns = {};
-  var elRoom, elCore, elFloor, elLamp;
+  var gcv, gx, SPR = {}, LIGHTS = [];
+  var FXW = 960, FXH = 540;                                         // fixed, small canvas backing stores (never scaled by devicePixelRatio)
   var Q, PER = 1, demoSec = 0, t0 = 0, frozen = false, curK = null, preK = null, lastLbl = '';
   var REAL_VIS = 120, REAL_FADE = 8;
 
@@ -67,39 +68,49 @@
 
   /* ---------- DOM ---------- */
   function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
-  function addLight(parent, x, y, cls, delay, dur) {
-    var d = el('div', 'tw ' + (cls || ''), parent); d.style.left = (x * S) + 'px'; d.style.top = (y * S) + 'px';
-    var i = el('i', '', d); i.style.animationDelay = (-delay).toFixed(2) + 's'; if (dur) i.style.animationDuration = dur + 's';
-  }
   function inPoly(x, y, P) { var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
     if (((P[i][1] > y) !== (P[j][1] > y)) && (x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0])) c = !c; } return c; }
 
   var TREE = [[412,118],[378,178],[352,238],[333,300],[338,338],[498,338],[498,300],[472,240],[446,178]];
   var flakes = [], embers = [];
 
+  // glow sprites: drawn once on tiny canvases, then stamped (no per-light DOM layers / blend modes)
+  function makeSprites() {
+    // CSS radial-gradient(circle) used farthest-corner sizing: radius = half-box * sqrt2; stops are fractions of that
+    var R = Math.SQRT2;
+    function sp(stops) { var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+      var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      stops.forEach(function (q) { gr.addColorStop(Math.min(1, q[0] * R), q[1]); }); gr.addColorStop(1, stops[stops.length - 1][1]); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; }
+    SPR.w = sp([[0,'rgba(255,240,200,.95)'],[.12,'rgba(255,240,200,.95)'],[.30,'rgba(255,200,110,.45)'],[.70,'rgba(255,200,110,0)']]);
+    SPR.r = sp([[0,'rgba(255,210,200,.95)'],[.12,'rgba(255,210,200,.95)'],[.32,'rgba(255,90,70,.4)'],[.70,'rgba(255,90,70,0)']]);
+    SPR.g = sp([[0,'rgba(220,255,220,.95)'],[.12,'rgba(220,255,220,.95)'],[.32,'rgba(120,230,130,.35)'],[.70,'rgba(120,230,130,0)']]);
+    SPR.c = sp([[0,'rgba(255,226,150,.85)'],[.10,'rgba(255,226,150,.85)'],[.32,'rgba(255,160,70,.38)'],[.70,'rgba(255,160,70,0)']]);
+  }
+  // light: x,y in reference coords; kind w/r/g/c; box = former css box size in stage px; sc = former scale; delay/dur as before
+  function addLight(x, y, kind, sc, delay, dur) { LIGHTS.push({ x: x * S, y: y * S, k: kind, box: kind === 'c' ? 68 : 32, sc: sc, d: delay, p: dur, cd: kind === 'c' }); }
+
   function build() {
     if (built) return; built = true;
     root = el('div', '', document.body); root.id = 'lounge'; root.hidden = true; root.setAttribute('aria-label', 'Christmas Lounge'); root.setAttribute('role', 'img');
     var main = document.querySelector('main'); if (main && main.parentNode) main.parentNode.insertBefore(root, main);
-    el('div', 'lg-blur', root);
+    el('div', 'lg-back', root);
     stage = el('div', 'lg-stage', root);
     el('div', 'lg-bg', stage);
-    cv = el('canvas', 'lg-fx', stage); cv.width = 1280; cv.height = 720; cx = cv.getContext('2d'); cx.scale(1280 / 1920, 1280 / 1920);
+    cv = el('canvas', 'lg-fx', stage); cv.width = FXW; cv.height = FXH; cx = cv.getContext('2d'); cx.scale(FXW / 1920, FXW / 1920);
     nat = el('img', 'lg-nat', stage); nat.alt = ''; nat.decoding = 'async';
-    elRoom = el('div', 'lg-glow lg-room', stage); elCore = el('div', 'lg-glow lg-core', stage); elFloor = el('div', 'lg-glow lg-floor', stage); elLamp = el('div', 'lg-glow lg-lamp', stage);
-    var lights = el('div', '', stage);
+    gcv = el('canvas', 'lg-gl', stage); gcv.width = FXW; gcv.height = FXH; gx = gcv.getContext('2d'); gx.scale(FXW / 1920, FXW / 1920);
     el('div', 'lg-shade', stage);
-    var cast = el('div', '', stage);
-    lab = el('div', 'lg-lab', cast); lab.style.width = '0'; lab.style.height = '0';
+    lab = el('div', 'lg-lab', stage); lab.style.width = '0'; lab.style.height = '0';
     bubEl = el('div', 'lg-bubble', lab); nameEl = el('div', 'lg-name', lab);
 
+    makeSprites();
     // fairy lights along the beams, tree lights, candles
     [[352,2],[392,10],[432,18],[476,29],[520,41],[560,52],[600,60],[640,64],[672,57],[706,46],[742,36],[782,28],[822,19],[862,11],[905,6],[945,9],[985,8],[1015,16]]
-      .forEach(function (p) { addLight(lights, p[0], p[1], 'str', rnd() * 3, 2.2 + rnd() * 2.2); });
+      .forEach(function (p) { addLight(p[0], p[1], 'w', .62, rnd() * 3, 2.2 + rnd() * 2.2); });
     for (var n = 0, g = 0; n < 46 && g < 4000; g++) { var x = 335 + rnd() * 165, y = 120 + rnd() * 215;
       if (!inPoly(x, y, TREE)) continue; n++;
-      addLight(lights, x, y, n % 9 === 0 ? 'red s' : n % 11 === 0 ? 'grn s' : 's', rnd() * 3, 1.8 + rnd() * 2.6); }
-    [[313,298],[632,372],[826,186],[845,180],[998,288],[655,326],[545,293],[898,152],[44,305]].forEach(function (p) { addLight(lights, p[0], p[1], 'candle', rnd() * 2, 1.4 + rnd() * 0.9); });
+      addLight(x, y, n % 9 === 0 ? 'r' : n % 11 === 0 ? 'g' : 'w', .7, rnd() * 3, 1.8 + rnd() * 2.6); }
+    [[313,298],[632,372],[826,186],[845,180],[998,288],[655,326],[545,293],[898,152],[44,305]].forEach(function (p) { addLight(p[0], p[1], 'c', 1, rnd() * 2, 1.4 + rnd() * 0.9); });
 
     for (var q = 0; q < 150; q++) { var z = Math.pow(rnd(), 1.6);
       flakes.push({ x: rnd() * 1000 * S, y: rnd() * 320 * S, z: z, r: 1.2 + z * 3.2, v: 28 + z * 70, ph: rnd() * 6.28, sw: 8 + rnd() * 22 }); }
@@ -118,6 +129,7 @@
     tog = el('button', 'lg-tog', hudEl); tog.type = 'button'; tog.textContent = '\u23F1'; tog.setAttribute('aria-expanded', 'false');
     tog.onclick = function (e) { e.stopPropagation(); var o = hudEl.classList.toggle('open'); tog.setAttribute('aria-expanded', o ? 'true' : 'false'); };
     addEventListener('resize', fit);
+    if (window.visualViewport) { /* pinch-zoom changes the visual viewport only; the stage is plain-sized so nothing needs to be redone */ }
   }
 
   function applyLang() {
@@ -125,7 +137,8 @@
     curK = null; lastLbl = '';
   }
   // landscape/desktop: the whole room fits full-bleed. portrait phones: whole room at full width (no crop/zoom), caption + controls below it.
-  var vw = 0, vh = 0, zs = 1, ty = 0, portrait = false;
+  // The stage is a naturally-sized box (px width/height + --u unit), NOT a 1920x1080 layer shrunk with transform: scale().
+  var vw = 0, vh = 0, zs = 1, tx = 0, ty = 0, portrait = false;
   function fit() {
     if (!stage) return;
     var hd = document.querySelector('header.chrome'), top = hd ? Math.max(0, Math.round(hd.getBoundingClientRect().bottom)) : 0;
@@ -134,17 +147,15 @@
     portrait = vw / vh < 1.1;
     root.classList.toggle('lg-port', portrait);
     zs = portrait ? vw / 1920 : Math.min(vw / 1920, vh / 1080);
-    ty = (vh - 1080 * zs) / 2;
+    var W = Math.round(1920 * zs), H = Math.round(1080 * zs);
+    tx = portrait ? 0 : Math.round((vw - W) / 2); ty = Math.round((vh - H) / 2);
     if (portrait) {
       // whole room, full width, no crop/zoom; sits a little above centre so the caption and the controls fit below it
-      ty = Math.max(8, (vh - 1080 * zs) * 0.34);
-      cap.style.top = Math.round(ty + 1080 * zs + 16) + 'px';
+      ty = Math.max(8, Math.round((vh - H) * 0.34));
+      cap.style.top = Math.round(ty + H + 16) + 'px';
     }
-    place();
-  }
-  function place() {
-    var tx = portrait ? 0 : (vw - 1920 * zs) / 2;
-    stage.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + zs.toFixed(4) + ')';
+    stage.style.left = tx + 'px'; stage.style.top = ty + 'px'; stage.style.width = W + 'px'; stage.style.height = H + 'px';
+    stage.style.setProperty('--u', (W / 1920).toFixed(5));
   }
 
   /* ---------- cast ---------- */
@@ -163,14 +174,14 @@
     nat.style.opacity = env.toFixed(3);
     var lo = Math.max(0, Math.min(1, (env - 0.25) / 0.75)), br = Math.sin(ms / 1000 * 1.3) * 2.5;
     lab.style.opacity = lo.toFixed(3); cap.style.opacity = lo.toFixed(3); cap.style.transform = 'translateY(' + ((1 - lo) * 6).toFixed(1) + 'px)';
-    lab.style.transform = 'translate(' + lab._x + 'px,' + (lab._y + br + (1 - lo) * 8) + 'px)';
+    lab.style.transform = 'translate(' + (lab._x * zs).toFixed(1) + 'px,' + ((lab._y + br + (1 - lo) * 8) * zs).toFixed(1) + 'px)';
     return env;
   }
   function updateHud(st, env) {
     var shown = env > 0.02 || st.t <= st.vis ? st.k : st.k + 1;
     var c = CAST[((shown % 18) + 18) % 18], t = T(), ko = isKo(), nm = ko && KO_NAME[c[1]] ? KO_NAME[c[1]] : c[1], sp = SPOT_NAMES[((shown % 4) + 4) % 4];
     var spot = ko ? sp[2] : sp[1], hr = st.hour + 1;
-    var txt = (ko ? hr + t.hour : t.hour + ' ' + hr) + ' · ' + (env > 0.02 ? nm + ' (' + spot + ')' : t.next + ': ' + nm);
+    var txt = (ko ? hr + t.hour : t.hour + ' ' + hr) + ' \u00B7 ' + (env > 0.02 ? nm + ' (' + spot + ')' : t.next + ': ' + nm);
     if (txt !== lastLbl) { lblEl.textContent = txt; lastLbl = txt; }
     barEl.style.width = (Math.max(0, Math.min(1, st.prog)) * 100).toFixed(1) + '%';
   }
@@ -179,23 +190,42 @@
   function P(arr) { return arr.map(function (p) { return [p[0] * S, p[1] * S]; }); }
   var WIN = P([[66,0],[522,0],[522,292],[18,308],[18,76],[66,42]]), TREEP = P(TREE);
   var MULL = [[148,0,20,308],[291,0,18,300],[399,0,20,300]].map(function (r) { return [r[0]*S, r[1]*S, r[2]*S, r[3]*S]; });
-  var lastT = 0, emAcc = 0;
+  var lastT = 0, emAcc = 0, lastDraw = 0;
   function spawnEmber() { embers.push({ x: (738 + rnd() * 52) * S, y: 342 * S, vx: (rnd() - .5) * 10, vy: -(14 + rnd() * 26), life: 0, max: 1.6 + rnd() * 2.0, r: 1 + rnd() * 2.2, ph: rnd() * 6.28 }); }
   function path(poly) { cx.beginPath(); poly.forEach(function (p, i) { i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); }); cx.closePath(); }
+  // elliptical radial glow in stage units: rx,ry radii, stops [fraction, rgba]
+  function glow(g, x, y, rx, ry, stops, alpha, sc) {
+    if (alpha <= 0.003) return;
+    g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(rx * (sc || 1), ry * (sc || 1));
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+    g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
+  }
+  function twinkle(l, tt) {           // matches the old css keyframes: .25 -> 1 (45%) -> .55 (70%) -> .25
+    var ph = (((tt + l.d) / l.p) % 1 + 1) % 1, a;
+    if (ph < .45) a = .25 + .75 * smooth(ph / .45); else if (ph < .70) a = 1 - .45 * smooth((ph - .45) / .25); else a = .55 - .30 * smooth((ph - .70) / .30);
+    return a;
+  }
+  function candle(l, tt) {            // .7/1.0 scale 1 -> 1.12 -> .94 -> 1.05
+    var ph = (((tt + l.d) / l.p) % 1 + 1) % 1, k = [[0,.7,1],[.3,1,1.12],[.55,.62,.94],[.8,.92,1.05],[1,.7,1]], i = 0;
+    while (i < 3 && ph > k[i + 1][0]) i++;
+    var u = smooth((ph - k[i][0]) / (k[i + 1][0] - k[i][0])); return [k[i][1] + (k[i + 1][1] - k[i][1]) * u, k[i][2] + (k[i + 1][2] - k[i][2]) * u];
+  }
 
   function frame(ts) {
     if (!running) return;
-    var dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts; var tt = ts / 1000;
+    raf = requestAnimationFrame(frame);
+    if (ts - lastDraw < 30) return;                       // ~30 fps is plenty for ambience and halves the work on phones
+    var dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts; lastDraw = ts; var tt = ts / 1000;
     cx.clearRect(0, 0, 1920, 1080);
     cx.save(); path(WIN); cx.clip();
     for (var i = 0; i < flakes.length; i++) { var f = flakes[i];
       f.y += f.v * dt; f.x += (Math.sin(tt * 0.35 + f.ph) * f.sw + 10 * f.z) * dt * 0.6;
       if (f.y > 330 * S) { f.y = -8; f.x = rnd() * 1000 * S; }
       if (f.x > 1000 * S) f.x = -4; if (f.x < -6) f.x = 1000 * S;
-      cx.globalAlpha = 0.35 + f.z * 0.55; cx.fillStyle = '#eef3ff';
-      if (f.z > 0.75) { cx.shadowColor = 'rgba(210,225,255,.9)'; cx.shadowBlur = 8; } else cx.shadowBlur = 0;
-      cx.beginPath(); cx.arc(f.x + Math.sin(tt * 1.1 + f.ph) * 3 * f.z, f.y, f.r, 0, 6.283); cx.fill(); }
-    cx.restore();
+      var fx_ = f.x + Math.sin(tt * 1.1 + f.ph) * 3 * f.z, al = 0.35 + f.z * 0.55;
+      if (f.z > 0.75) { cx.globalAlpha = al * 0.28; cx.fillStyle = '#d2e1ff'; cx.beginPath(); cx.arc(fx_, f.y, f.r * 2.1, 0, 6.283); cx.fill(); }
+      cx.globalAlpha = al; cx.fillStyle = '#eef3ff'; cx.beginPath(); cx.arc(fx_, f.y, f.r, 0, 6.283); cx.fill(); }
+    cx.restore(); cx.globalAlpha = 1;
     cx.save(); cx.globalCompositeOperation = 'destination-out'; path(TREEP); cx.fill();
     MULL.forEach(function (r) { cx.fillRect(r[0], r[1], r[2], r[3]); }); cx.restore();
 
@@ -203,19 +233,28 @@
     cx.save(); cx.beginPath(); cx.rect(692 * S, 238 * S, 150 * S, 112 * S); cx.clip(); cx.globalCompositeOperation = 'lighter';
     for (var j = embers.length - 1; j >= 0; j--) { var e = embers[j]; e.life += dt; if (e.life > e.max) { embers.splice(j, 1); continue; }
       e.x += (e.vx + Math.sin(tt * 3 + e.ph) * 9) * dt; e.y += e.vy * dt;
-      var k = e.life / e.max, al = Math.sin(Math.PI * Math.min(1, k * 1.15)) * (0.75 + 0.25 * Math.sin(tt * 18 + e.ph));
+      var k = e.life / e.max, al2 = Math.sin(Math.PI * Math.min(1, k * 1.15)) * (0.75 + 0.25 * Math.sin(tt * 18 + e.ph));
       var g2 = cx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 4);
-      g2.addColorStop(0, 'rgba(255,230,150,' + (al * 0.95).toFixed(3) + ')'); g2.addColorStop(0.3, 'rgba(255,150,50,' + (al * 0.55).toFixed(3) + ')'); g2.addColorStop(1, 'rgba(255,90,20,0)');
+      g2.addColorStop(0, 'rgba(255,230,150,' + (al2 * 0.95).toFixed(3) + ')'); g2.addColorStop(0.3, 'rgba(255,150,50,' + (al2 * 0.55).toFixed(3) + ')'); g2.addColorStop(1, 'rgba(255,90,20,0)');
       cx.fillStyle = g2; cx.beginPath(); cx.arc(e.x, e.y, e.r * 4, 0, 6.283); cx.fill(); }
     cx.restore();
 
+    // hearth glow, lamps, fairy lights and candles: ONE small canvas (one screen-blended layer instead of ~80 DOM layers)
     var fa = 0.86 + 0.10 * Math.sin(tt * 7.3) + 0.06 * Math.sin(tt * 12.9 + 1) + 0.05 * Math.sin(tt * 3.1) + (Math.random() - .5) * 0.05;
     var fb = 0.90 + 0.07 * Math.sin(tt * 5.1 + 2) + 0.04 * Math.sin(tt * 9.7) + (Math.random() - .5) * 0.03;
-    elCore.style.opacity = Math.max(0.5, fa).toFixed(3); elCore.style.transform = 'scale(' + (1 + (fa - 0.86) * 0.12).toFixed(3) + ')';
-    elRoom.style.opacity = fb.toFixed(3); elFloor.style.opacity = (fa * 0.95).toFixed(3); elLamp.style.opacity = (0.9 + 0.06 * Math.sin(tt * 2.3)).toFixed(3);
+    gx.clearRect(0, 0, 1920, 1080); gx.globalCompositeOperation = 'lighter';
+    glow(gx, 1425, 640, 1250, 900, [[0,'rgba(255,128,36,.30)'],[.55,'rgba(255,110,30,.10)'],[.78,'rgba(255,110,30,0)'],[1,'rgba(255,110,30,0)']], fb);
+    glow(gx, 1425, 600, 300, 230, [[0,'rgba(255,196,96,.62)'],[.55,'rgba(255,140,50,.22)'],[.8,'rgba(255,140,50,0)'],[1,'rgba(255,140,50,0)']], Math.max(0.5, fa), 1 + (fa - 0.86) * 0.12);
+    glow(gx, 1450, 735, 520, 120, [[0,'rgba(255,150,60,.34)'],[.75,'rgba(255,150,60,0)'],[1,'rgba(255,150,60,0)']], fa * 0.95);
+    var la = 0.9 + 0.06 * Math.sin(tt * 2.3);
+    glow(gx, 70, 570, 260, 220, [[0,'rgba(255,190,100,.30)'],[.7,'rgba(255,190,100,0)'],[1,'rgba(255,190,100,0)']], la);
+    glow(gx, 860, 745, 160, 130, [[0,'rgba(255,190,110,.20)'],[.7,'rgba(255,190,110,0)'],[1,'rgba(255,190,110,0)']], la);
+    for (var n = 0; n < LIGHTS.length; n++) { var l = LIGHTS[n], a, sz = l.box * l.sc;
+      if (l.cd) { var cc = candle(l, tt); a = cc[0]; sz = l.box * cc[1]; } else a = twinkle(l, tt);
+      gx.globalAlpha = a; gx.drawImage(SPR[l.k], l.x - sz / 2, l.y - sz / 2, sz, sz); }
+    gx.globalAlpha = 1; gx.globalCompositeOperation = 'source-over';
 
     var st = cycleState(), env = updateCard(st, ts); updateHud(st, env);
-    raf = requestAnimationFrame(frame);
   }
 
   function start() {
@@ -225,6 +264,6 @@
     if (Q.has('demo') && Q.get('hud') !== '0') { hudEl.classList.add('open'); tog.setAttribute('aria-expanded', 'true'); }
     lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
-  function stop() { running = false; cancelAnimationFrame(raf); if (root) root.hidden = true; }
+  function stop() { running = false; cancelAnimationFrame(raf); if (root) root.hidden = true; if (nat) nat.removeAttribute('src'); curK = null; preK = null; }
   window.NineLounge = { start: start, stop: stop, relang: function () { if (built) applyLang(); }, CAST: CAST, cycleState: function () { return cycleState(); } };
 })();
