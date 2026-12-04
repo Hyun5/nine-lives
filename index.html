@@ -1470,6 +1470,9 @@
       // (art: assets/rooms_moonlight_male). Selectable only; not in THEME_SCHEDULE.
       { id: 'moonlightboy', name: 'Moonlight Window', nameKo: '달빛 창가', status: 'ready', linkWeather: false, linkTime: false },
       { id: 'christmas',  name: 'Christmas',         nameKo: '크리스마스',  status: 'ready',  linkWeather: false, linkTime: false },
+      // Christmas Lounge (18): one warm fireplace study room (assets/christmas_lounge), all 18 characters
+      // (9 girls + 9 boys) fade in one per hour. Selectable only; not in THEME_SCHEDULE (the 9-room christmas theme keeps its Dec 6 auto-switch).
+      { id: 'christmaslounge', name: 'Christmas Lounge (18)', nameKo: '크리스마스 라운지 (18)', status: 'ready', linkWeather: false, linkTime: false },
       { id: 'snow',       name: 'Snow',              nameKo: '눈',         status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'fireplace',  name: 'Fireplace',         nameKo: '화롯불',     status: 'ready',  linkWeather: false, linkTime: false },
       { id: 'sunlight',   name: 'Winter Sunlight Window', nameKo: '겨울 햇살 창가', status: 'ready', linkWeather: false, linkTime: false },
@@ -4247,6 +4250,7 @@
     function visualThemeId(id) {
       const want = id || currentTheme;
       if (want === 'moonlightboy') return 'moonlight';
+      if (want === 'christmaslounge') return 'christmas';
       return themeHasArt(want) ? want : 'rainy';
     }
     function zonedTimeToUtcMs(stamp, tz) {
@@ -4345,6 +4349,33 @@
       if (ov) return ov;
       return scheduledReadyThemeAt(virtualNow());
     }
+    // Christmas Lounge (18): lazy-loaded overlay (assets/christmas_lounge/lounge.{css,js}). The nine-room grid is parked
+    // (display:none via html[data-lounge]) and its loops are paused while the lounge is showing.
+    let loungeLoading = false;
+    function syncLounge() {
+      const on = currentTheme === 'christmaslounge';
+      document.documentElement.dataset.lounge = on ? '1' : '0';
+      try {
+        (typeof tiles !== 'undefined' && tiles ? tiles : []).forEach(function (tile) {
+          const v = tile && tile.vid;
+          if (!v) return;
+          if (on) { try { v.pause(); } catch (e1) {} }
+          else if (v.classList.contains('on')) { const pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); }
+        });
+      } catch (e) {}
+      if (!on) { if (window.NineLounge) window.NineLounge.stop(); return; }
+      if (window.NineLounge) { window.NineLounge.start(); return; }
+      if (loungeLoading) return;
+      loungeLoading = true;
+      const css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css';
+      document.head.appendChild(css);
+      const js = document.createElement('script');
+      js.src = 'assets/christmas_lounge/lounge.js';
+      js.onload = function () { loungeLoading = false; if (currentTheme === 'christmaslounge' && window.NineLounge) window.NineLounge.start(); };
+      js.onerror = function () { loungeLoading = false; };
+      document.head.appendChild(js);
+    }
     function setTheme(id) {
       const cfg = (id && themeConfig(id) && themeConfig(id).id === id) ? themeConfig(id) : themeConfig(THEME_SCHEDULE_DEFAULT);
       if (castReloadArmed && castForTheme(cfg.id) !== ACTIVE_CAST) {
@@ -4368,6 +4399,7 @@
       } catch (e) {}
       if (typeof applyAllAtmosphere === 'function') applyAllAtmosphere(virtualNow());
       if (typeof renderThemePicker === 'function') renderThemePicker();
+      try { syncLounge(); } catch (e) {}
       if (prevArt !== nextArt && typeof tiles !== 'undefined' && tiles && tiles.length && typeof applyVariant === 'function') {
         tiles.forEach(function (tile) {
           const p = tile.el.dataset.period;
@@ -5565,6 +5597,7 @@
       const s = t();
       document.documentElement.lang = currentLang;
       document.title = s.title;
+      if (window.NineLounge && window.NineLounge.relang) { try { window.NineLounge.relang(); } catch (e) {} }
       const main = document.querySelector('.title-main');
       if (main) main.textContent = s.title;
       const names = themeNames(currentTheme);
