@@ -1,4 +1,4 @@
-/* Nine Lives · Christmas Lounge (18). Scoped under #lounge.
+/* Nine Lives · Christmas Lounge. Scoped under #lounge.
    iOS-safe: no CSS blur / backdrop-filter / will-change, a naturally-sized stage (no scaled 1920x1080 layer), and a single screen-blended canvas. */
 #lounge { position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; height: 100svh; z-index: 4; overflow: hidden; background: #05060a; color: #f6f3ff; }
 #lounge[hidden] { display: none; }

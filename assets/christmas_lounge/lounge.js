@@ -1,4 +1,4 @@
-/* Nine Lives · Christmas Lounge (18): window-masked snow, flickering hearth + embers, fairy lights,
+/* Nine Lives · Christmas Lounge: window-masked snow, flickering hearth + embers, fairy lights,
    and 18 characters drawn natively into the room, cross-faded hourly. window.NineLounge.start()/stop(). */
 (function () {
   'use strict';
