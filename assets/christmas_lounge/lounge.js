@@ -126,43 +126,49 @@
     btns.real = el('button', '', row); btns.demo = el('button', '', row); btns.fast = el('button', '', row);
     btns.real.type = btns.demo.type = btns.fast.type = 'button';
     btns.real.onclick = function () { setMode(0); }; btns.demo.onclick = function () { setMode(12); }; btns.fast.onclick = function () { setMode(4); };
-    tog = el('button', 'lg-tog', hudEl); tog.type = 'button'; tog.textContent = '\u23F1'; tog.setAttribute('aria-expanded', 'false');
-    tog.onclick = function (e) { e.stopPropagation(); var o = hudEl.classList.toggle('open'); tog.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-    addEventListener('resize', fit);
-    addEventListener('orientationchange', function () { setTimeout(fit, 60); setTimeout(fit, 300); });
+    // No clock / toggle button: the speed panel only appears with ?demo= and is hidden by ?hud=0.
+    addEventListener('resize', requestFit);
+    addEventListener('orientationchange', function () { requestFit(); setTimeout(requestFit, 60); setTimeout(requestFit, 300); });
     if (window.visualViewport) {
-      // iOS Safari toolbar show/hide and rotation change the visual viewport, not always window.innerHeight
-      visualViewport.addEventListener('resize', fit);
-      visualViewport.addEventListener('scroll', fit);
+      // Toolbar show/hide can arrive as visualViewport resize at scale 1. Ignore pinch (scale > 1) and pinch-pan (scroll).
+      visualViewport.addEventListener('resize', requestFit);
     }
   }
 
   function applyLang() {
-    var t = T(); btns.real.textContent = t.real; btns.demo.textContent = t.demo; btns.fast.textContent = t.fast; tog.title = tog.ariaLabel = t.tip;
+    var t = T(); btns.real.textContent = t.real; btns.demo.textContent = t.demo; btns.fast.textContent = t.fast;
     curK = null; lastLbl = '';
   }
   // The stage is a naturally-sized box (px width/height + --u unit), NOT a 1920x1080 layer shrunk with transform: scale().
   // Landscape / short viewports: 16:9 contain in the visible area under the header, flush to the top, letterbox on the sides only.
   // Portrait: whole room at full width, caption + controls in the letterbox below (unchanged).
-  var vw = 0, vh = 0, zs = 1, tx = 0, ty = 0, portrait = false;
+  var vw = 0, vh = 0, zs = 1, tx = 0, ty = 0, portrait = false, fitTimer = 0;
+  function pinchScale() {
+    try { return (window.visualViewport && visualViewport.scale) || 1; } catch (e) { return 1; }
+  }
+  function isPinching() { return pinchScale() > 1.02; }
+  function requestFit() {
+    if (isPinching()) return; // freeze mid-pinch so iOS native zoom stays anchored to the fingers
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(function () { fitTimer = 0; if (!isPinching()) fit(); }, 80);
+  }
   function visibleBox() {
-    var vv = window.visualViewport;
-    return {
-      w: Math.round((vv && vv.width) || innerWidth || document.documentElement.clientWidth || 0),
-      h: Math.round((vv && vv.height) || innerHeight || document.documentElement.clientHeight || 0),
-      top: (vv && typeof vv.offsetTop === 'number') ? vv.offsetTop : (window.scrollY || 0)
-    };
+    // Layout viewport only. visualViewport width/height/offset change during a pinch and must not drive layout.
+    var w = innerWidth || document.documentElement.clientWidth || 0;
+    var h = innerHeight || document.documentElement.clientHeight || 0;
+    return { w: Math.round(w), h: Math.round(h) };
   }
   function headerBand(vis) {
     if (document.documentElement.classList.contains('is-immersive')) return 0;
     var hd = document.querySelector('header.chrome');
     if (!hd || hd.hidden || getComputedStyle(hd).display === 'none') return 0;
-    var bottom = hd.getBoundingClientRect().bottom - vis.top;
+    var bottom = hd.getBoundingClientRect().bottom;
     if (bottom <= 1 || bottom >= vis.h * 0.45) return 0;
     return Math.max(0, Math.round(bottom));
   }
   function fit() {
     if (!stage || !root) return;
+    if (isPinching()) return;
     var vis = visibleBox(), top = headerBand(vis);
     vw = Math.max(1, vis.w);
     vh = Math.max(1, vis.h - top);
@@ -297,8 +303,9 @@
   function start() {
     build(); parseQuery(); t0 = performance.now(); curK = null; preK = null;
     root.hidden = false; running = true; fit(); applyLang(); markBtns();
-    if (Q.get('hud') === '0') hudEl.hidden = true; else hudEl.hidden = false;
-    if (Q.has('demo') && Q.get('hud') !== '0') { hudEl.classList.add('open'); tog.setAttribute('aria-expanded', 'true'); }
+    // Clock toggle removed. Speed panel is only for explicit ?demo= previews; ?hud=0 still hides it.
+    if (Q.get('hud') === '0' || !Q.has('demo')) { hudEl.hidden = true; hudEl.classList.remove('open'); }
+    else { hudEl.hidden = false; hudEl.classList.add('open'); }
     lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
   function stop() { running = false; cancelAnimationFrame(raf); if (root) root.hidden = true; if (nat) nat.removeAttribute('src'); curK = null; preK = null; }
