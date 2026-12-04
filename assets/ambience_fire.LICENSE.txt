@@ -1,0 +1,7 @@
+assets/ambience_fire.m4a
+Source: “Feuer” / “Fireplace Sound loop” by PagDev (2021)
+https://opengameart.org/content/fireplace-sound-loop
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+The author noted credit is not required but appreciated.
+Prepared for Nine Lives: 200 ms equal-power loop crossfade, 50 Hz high-pass,
+mild presence/warmth EQ, loudness to about −18 LUFS, AAC-LC 128 kb/s stereo, 29.1 s loop.

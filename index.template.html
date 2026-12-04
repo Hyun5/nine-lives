@@ -1448,6 +1448,7 @@
         <span id="fsLabel">Full screen</span>
       </button>
       <audio id="musicEl" preload="none" loop playsinline></audio>
+      <audio id="ambienceEl" preload="none" loop playsinline></audio>
     </div>
   </header>
   <button type="button" class="sound-btn" id="fsExitFab" hidden aria-label="Exit full screen">Exit full screen</button>
@@ -4398,10 +4399,10 @@
       if (loungeLoading) return;
       loungeLoading = true;
       const css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=5';
+      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=6';
       document.head.appendChild(css);
       const js = document.createElement('script');
-      js.src = 'assets/christmas_lounge/lounge.js?v=5';
+      js.src = 'assets/christmas_lounge/lounge.js?v=6';
       js.onload = function () { loungeLoading = false; if (currentTheme === 'christmaslounge' && window.NineLounge) window.NineLounge.start(); };
       js.onerror = function () { loungeLoading = false; };
       document.head.appendChild(js);
@@ -5395,66 +5396,58 @@
           lfo.start();
         });
       } else if (kind === 'fire') {
-        // Indoor hearth: low rumble + occasional crackles. Theme sound for the Christmas Lounge / Fireplace.
+        // Fallback hearth (used only if the recorded loop fails to load):
+        // soft low roar, no mid/high hiss, sparse woody pops — not a rain-like noise bed.
         const rumbleLp = retain(ctx.createBiquadFilter());
         rumbleLp.type = 'lowpass';
-        rumbleLp.frequency.value = 220;
-        rumbleLp.Q.value = 0.6;
+        rumbleLp.frequency.value = 160;
+        rumbleLp.Q.value = 0.5;
         const rumbleG = retain(ctx.createGain());
-        rumbleG.gain.value = 0.09;
+        rumbleG.gain.value = 0.14;
         retain(loopNoise(ctx, rumbleLp, 5, 'brown'));
         rumbleLp.connect(rumbleG);
         rumbleG.connect(out);
         const rumbleLfo = retain(ctx.createOscillator());
         rumbleLfo.type = 'sine';
-        rumbleLfo.frequency.value = 0.11;
+        rumbleLfo.frequency.value = 0.08;
         const rumbleLfoG = retain(ctx.createGain());
-        rumbleLfoG.gain.value = 0.025;
+        rumbleLfoG.gain.value = 0.03;
         rumbleLfo.connect(rumbleLfoG);
         rumbleLfoG.connect(rumbleG.gain);
         rumbleLfo.start();
-        const midBp = retain(ctx.createBiquadFilter());
-        midBp.type = 'bandpass';
-        midBp.frequency.value = 1100;
-        midBp.Q.value = 0.7;
-        const midG = retain(ctx.createGain());
-        midG.gain.value = 0.035;
-        retain(loopNoise(ctx, midBp, 3.5, 'pink'));
-        midBp.connect(midG);
-        midG.connect(out);
-        const midLfo = retain(ctx.createOscillator());
-        midLfo.type = 'sine';
-        midLfo.frequency.value = 0.19;
-        const midLfoG = retain(ctx.createGain());
-        midLfoG.gain.value = 0.012;
-        midLfo.connect(midLfoG);
-        midLfoG.connect(midG.gain);
-        midLfo.start();
         (function scheduleCrack() {
-          const wait = 400 + Math.random() * 1600;
+          const big = Math.random() < 0.18;
+          const wait = (big ? 2200 : 900) + Math.random() * (big ? 2800 : 2500);
           const id = setTimeout(function () {
             if (ctx.state === 'closed') return;
-            const dur = 0.04 + Math.random() * 0.11;
+            const dur = (big ? 0.12 : 0.05) + Math.random() * (big ? 0.16 : 0.08);
             const len = Math.max(32, Math.floor(ctx.sampleRate * dur));
             const buf = ctx.createBuffer(1, len, ctx.sampleRate);
             const d = buf.getChannelData(0);
+            let last = 0;
             for (let i = 0; i < len; i++) {
-              const env = Math.pow(1 - i / len, 1.6);
-              d[i] = (Math.random() * 2 - 1) * env;
+              const w = Math.random() * 2 - 1;
+              last = (last + 0.04 * w) / 1.04;
+              const env = Math.pow(1 - i / len, big ? 1.2 : 1.8);
+              d[i] = (last * 2.4 + w * 0.25) * env;
             }
             const src = ctx.createBufferSource();
             src.buffer = buf;
             const bp = ctx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.value = 1800 + Math.random() * 2800;
-            bp.Q.value = 1.2 + Math.random();
+            bp.frequency.value = (big ? 500 : 800) + Math.random() * (big ? 700 : 900);
+            bp.Q.value = 0.9 + Math.random() * 0.6;
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = big ? 2200 : 2800;
             const g = ctx.createGain();
-            g.gain.value = 0.04 + Math.random() * 0.07;
+            g.gain.value = (big ? 0.16 : 0.07) + Math.random() * 0.06;
             src.connect(bp);
-            bp.connect(g);
+            bp.connect(lp);
+            lp.connect(g);
             g.connect(out);
             src.start();
-            src.onended = function () { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e2) {} };
+            src.onended = function () { try { src.disconnect(); bp.disconnect(); lp.disconnect(); g.disconnect(); } catch (e2) {} };
             scheduleCrack();
           }, wait);
           timers.push(id);
@@ -5530,21 +5523,36 @@
       return musicOn ? 0.5 : 1;
     }
     function applyAmbienceDuck() {
-      if (!ambienceMaster || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      ambienceMaster.gain.cancelScheduledValues(now);
-      ambienceMaster.gain.setValueAtTime(ambienceMaster.gain.value, now);
-      ambienceMaster.gain.linearRampToValueAtTime(ambienceMasterTarget(), now + 0.4);
+      const target = ambienceMasterTarget();
+      if (ambienceMaster && audioCtx) {
+        const now = audioCtx.currentTime;
+        ambienceMaster.gain.cancelScheduledValues(now);
+        ambienceMaster.gain.setValueAtTime(ambienceMaster.gain.value, now);
+        ambienceMaster.gain.linearRampToValueAtTime(target, now + 0.4);
+      }
+      if (ambienceEl && (ambienceEl.getAttribute('src') || '').indexOf('ambience_fire.m4a') !== -1) {
+        try { ambienceEl.volume = Math.max(0, Math.min(1, target * 0.9)); } catch (e) {}
+        if (target <= 0) { try { ambienceEl.pause(); } catch (e2) {} }
+        else if (ambienceUnlocked && !ambienceMuted && ambienceEl.paused) {
+          const play = ambienceEl.play();
+          if (play && play.catch) play.catch(function () {});
+        }
+      }
     }
+    const ambienceEl = document.getElementById('ambienceEl');
+    const FIRE_BED_SRC = 'assets/ambience_fire.m4a';
+    const FIRE_THEMES = { christmaslounge: 1, fireplace: 1, christmas: 1 };
+    let fireBedFailed = false;
+    function isFireTheme(id) { return !!FIRE_THEMES[id || currentTheme]; }
     function themeAmbienceKind() {
       const id = (typeof currentTheme === 'string') ? currentTheme : '';
-      if (id === 'christmaslounge' || id === 'fireplace') return 'fire';
-      if (id === 'christmas') return 'fire';
+      if (isFireTheme(id)) return 'fire';
       if (id === 'snow') return 'snow';
       if (id === 'rainy') return 'rain';
       return '';
     }
     function ambienceVariantKey() {
+      // Fire themes must never fall through to live weather (or the rain default).
       const themed = themeAmbienceKind();
       if (themed) return themed;
       const ov = (typeof wxOverride === 'function') ? wxOverride() : '';
@@ -5553,14 +5561,77 @@
       const isDay = wx ? !!wx.isDay : true;
       return kind === 'clear' ? (isDay ? 'clear-day' : 'clear-night') : kind;
     }
+    function stopFireBed() {
+      if (!ambienceEl) return;
+      try { ambienceEl.pause(); } catch (e) {}
+    }
+    function stopProceduralAmbience() {
+      if (!ambienceCurrent) return;
+      try { ambienceCurrent.stop(); } catch (e) {}
+      try { ambienceCurrent.gain.disconnect(); } catch (e2) {}
+      ambienceCurrent = null;
+    }
+    function startFireBed() {
+      if (!ambienceEl || fireBedFailed) return false;
+      if ((ambienceEl.getAttribute('src') || '').indexOf('ambience_fire.m4a') === -1) {
+        ambienceEl.loop = true;
+        ambienceEl.playsInline = true;
+        ambienceEl.src = FIRE_BED_SRC;
+        ambienceEl.addEventListener('error', function onFireErr() {
+          ambienceEl.removeEventListener('error', onFireErr);
+          fireBedFailed = true;
+          try { ambienceEl.removeAttribute('src'); ambienceEl.load(); } catch (e) {}
+          if (ambienceUnlocked && !ambienceMuted && isFireTheme()) startProceduralFireFallback();
+        });
+      }
+      applyAmbienceDuck();
+      const play = ambienceEl.play();
+      if (play && play.catch) {
+        play.catch(function (err) {
+          // pause()/mute during an in-flight play() rejects with AbortError — not a bad file.
+          if (!err || err.name === 'AbortError' || ambienceMuted) return;
+          if (err.name === 'NotAllowedError') return;
+          fireBedFailed = true;
+          try { ambienceEl.removeAttribute('src'); ambienceEl.load(); } catch (e) {}
+          if (ambienceUnlocked && !ambienceMuted && isFireTheme()) startProceduralFireFallback();
+        });
+      }
+      return true;
+    }
+    function startProceduralFireFallback() {
+      if (!ensureAudioCtx()) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+      if (ambienceCurrent && ambienceKey === 'fire') { applyAmbienceDuck(); return; }
+      stopProceduralAmbience();
+      const next = buildAmbienceGraph(audioCtx, 'fire', false);
+      next.gain.gain.value = 0;
+      next.gain.connect(ambienceMaster);
+      const now = audioCtx.currentTime;
+      next.gain.gain.linearRampToValueAtTime(1, now + 0.6);
+      ambienceCurrent = next;
+      ambienceKey = 'fire';
+      applyAmbienceDuck();
+    }
     function startOrCrossfadeAmbience() {
       if (!ambienceUnlocked || ambienceMuted) {
         applyAmbienceDuck();
+        if (ambienceMuted) stopFireBed();
         return;
       }
+      const key = ambienceVariantKey();
+      if (key === 'fire') {
+        stopProceduralAmbience();
+        if (!fireBedFailed && startFireBed()) {
+          ambienceKey = 'fire-file';
+          applyAmbienceDuck();
+          return;
+        }
+        startProceduralFireFallback();
+        return;
+      }
+      stopFireBed();
       if (!ensureAudioCtx()) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
-      const key = ambienceVariantKey();
       if (ambienceCurrent && ambienceKey === key) {
         applyAmbienceDuck();
         return;
@@ -6005,7 +6076,7 @@
     syncFsChrome();
 
     // Expose a tiny hook so future settings can swap room art without rewriting clocks/themes.
-    window.NineLives = { SETTINGS, CURRENT_SETTING, THEMES, THEME_SCHEDULE, THEME_SCHEDULE_TZ, THEME_SCHEDULE_DEFAULT, ROOMS, CITY_TABLE, CITY_NAMES, CHAR_NAMES, locChar, displayName, periodForHour, DEFAULT_LANG, resolveLang, YOU_NAME, weatherKind, formatLocale, visitorHourCycle, roomZone, timeBlockId, hourOverride, dateOverride, virtualNow, sortOuterSlots, utcOffsetMinutes, todForRoom, effectiveWeatherKind, wxRefreshMs, setTheme, applyResolvedTheme, scheduledThemeAt, scheduledReadyThemeAt, resolveActiveTheme, readThemeOverride, writeThemeOverride, snapVisitorCity, metroHubByName, coordsForCityKey, coordsForRoom, validCoords, resolveVisitorCoords, visitorIsNeighborOf, neighborSpeechLines, extraCityCoords, speechLinesFor, THEME_SPEECH, THEME_FX, THEME_OVERLAY_WX, WINDOW_RECTS, VIEW_BOX, HEARTH_POS, WARM_ALT, PROP_POS, TREE_POS, roomIsCold, roomIsHot, roomColdFor, roomScene, COLD_MAX_C, METRO_HUBS, canFullscreen, fullscreenApiUsable, isIPhoneOrIPod, isIPhoneSafari, isImmersive, isNativeFullscreen, toggleFullscreen, enterFullscreen, exitFullscreen, themeAmbienceKind, ambienceState: function () { return { muted: ambienceMuted, unlocked: ambienceUnlocked, key: ambienceKey, ctx: audioCtx ? audioCtx.state : '', gain: (ambienceMaster && audioCtx) ? ambienceMaster.gain.value : 0, target: typeof ambienceMasterTarget === 'function' ? ambienceMasterTarget() : 0, musicOn: musicOn, musicSrc: musicEl ? (musicEl.getAttribute('src') || '') : '', musicPaused: musicEl ? !!musicEl.paused : true, musicTime: musicEl ? musicEl.currentTime : 0 }; }, themeHasArt, visualThemeId, artFolder, sceneKey, defaultTempUnit, readTempUnit, writeTempUnit, useFahrenheit, setTempUnit, paintAllWeather };
+    window.NineLives = { SETTINGS, CURRENT_SETTING, THEMES, THEME_SCHEDULE, THEME_SCHEDULE_TZ, THEME_SCHEDULE_DEFAULT, ROOMS, CITY_TABLE, CITY_NAMES, CHAR_NAMES, locChar, displayName, periodForHour, DEFAULT_LANG, resolveLang, YOU_NAME, weatherKind, formatLocale, visitorHourCycle, roomZone, timeBlockId, hourOverride, dateOverride, virtualNow, sortOuterSlots, utcOffsetMinutes, todForRoom, effectiveWeatherKind, wxRefreshMs, setTheme, applyResolvedTheme, scheduledThemeAt, scheduledReadyThemeAt, resolveActiveTheme, readThemeOverride, writeThemeOverride, snapVisitorCity, metroHubByName, coordsForCityKey, coordsForRoom, validCoords, resolveVisitorCoords, visitorIsNeighborOf, neighborSpeechLines, extraCityCoords, speechLinesFor, THEME_SPEECH, THEME_FX, THEME_OVERLAY_WX, WINDOW_RECTS, VIEW_BOX, HEARTH_POS, WARM_ALT, PROP_POS, TREE_POS, roomIsCold, roomIsHot, roomColdFor, roomScene, COLD_MAX_C, METRO_HUBS, canFullscreen, fullscreenApiUsable, isIPhoneOrIPod, isIPhoneSafari, isImmersive, isNativeFullscreen, toggleFullscreen, enterFullscreen, exitFullscreen, themeAmbienceKind, ambienceState: function () { return { muted: ambienceMuted, unlocked: ambienceUnlocked, key: ambienceKey, themeKind: typeof themeAmbienceKind === 'function' ? themeAmbienceKind() : '', ctx: audioCtx ? audioCtx.state : '', gain: (ambienceMaster && audioCtx) ? ambienceMaster.gain.value : 0, target: typeof ambienceMasterTarget === 'function' ? ambienceMasterTarget() : 0, musicOn: musicOn, musicSrc: musicEl ? (musicEl.getAttribute('src') || '') : '', musicPaused: musicEl ? !!musicEl.paused : true, musicTime: musicEl ? musicEl.currentTime : 0, fireSrc: ambienceEl ? (ambienceEl.getAttribute('src') || '') : '', firePaused: ambienceEl ? !!ambienceEl.paused : true, fireTime: ambienceEl ? ambienceEl.currentTime : 0, fireVol: ambienceEl ? ambienceEl.volume : 0 }; }, themeHasArt, visualThemeId, artFolder, sceneKey, defaultTempUnit, readTempUnit, writeTempUnit, useFahrenheit, setTempUnit, paintAllWeather };
   })();
   </script>
   <script>

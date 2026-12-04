@@ -4,3 +4,14 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# HTML must not be cached aggressively: ambience and theme logic live in index.html,
+# so a stale Safari copy would keep playing weather/rain in the lounge.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
