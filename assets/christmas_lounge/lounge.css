@@ -1,6 +1,6 @@
 /* Nine Lives · Christmas Lounge (18). Scoped under #lounge.
    iOS-safe: no CSS blur / backdrop-filter / will-change, a naturally-sized stage (no scaled 1920x1080 layer), and a single screen-blended canvas. */
-#lounge { position: fixed; inset: 0; z-index: 4; overflow: hidden; background: #05060a; color: #f6f3ff; }
+#lounge { position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; height: 100svh; z-index: 4; overflow: hidden; background: #05060a; color: #f6f3ff; }
 #lounge[hidden] { display: none; }
 #lounge .lg-back { position: absolute; inset: 0; background: url(bg_soft.jpg) center / cover no-repeat, #0b0910; }
 #lounge .lg-stage { position: absolute; left: 0; top: 0; width: 100%; height: 56.25%; --u: .2; overflow: hidden; background: #0b0a10; box-shadow: 0 0 0 1px rgba(255,200,140,.08); }
@@ -63,3 +63,33 @@ html[data-lounge="1"] main, html[data-lounge="1"] footer { display: none; }
 
 /* no backdrop-filter on the site header while the lounge shows (a blurred fixed layer re-rasterises on iOS pinch-zoom) */
 html[data-lounge="1"] header.chrome { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10,9,16,.94); }
+
+/* short / landscape: caption overlays the bottom of the room so nothing is pushed below the fold */
+#lounge.lg-land .lg-lab { display: none; }
+#lounge.lg-land .lg-cap { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+  position: absolute; left: 12px; right: 12px; bottom: 10px; top: auto; z-index: 4; pointer-events: none; text-align: center; }
+#lounge.lg-land .lg-cname { font-size: 13px; padding: 3px 11px 4px; }
+#lounge.lg-land .lg-ctext { font-size: 14px; padding: 6px 12px 7px; }
+#lounge.lg-land .lg-hud { right: 10px; bottom: 10px; }
+#lounge.lg-land .lg-panel { min-width: 0; max-width: min(280px, calc(100% - 24px)); }
+#lounge.lg-land .lg-panel .lg-lbl { display: none; }
+#lounge.lg-land .lg-panel .lg-btns { flex-wrap: nowrap; }
+#lounge.lg-land .lg-panel button { font-size: 11px; padding: 4px 7px; white-space: nowrap; }
+
+/* while the lounge is up, lock the short-landscape +2px scroll trick so iOS cannot shift a relative header over the stage */
+html[data-lounge="1"], html[data-lounge="1"] body {
+  overflow: hidden !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overscroll-behavior: none;
+}
+html[data-lounge="1"] .nf-hud, html[data-lounge="1"] [data-nf-variant] + *,
+html[data-lounge="1"] iframe[title*="Netlify" i] { display: none !important; }
+
+html[data-lounge="1"] .fs-hint { display: none !important; }
+
+/* tall landscape / desktop: keep the in-stage name + bubble (they are large enough) */
+@media (min-height: 600px) {
+  #lounge.lg-land .lg-lab { display: block; }
+  #lounge.lg-land .lg-cap { display: none; }
+}

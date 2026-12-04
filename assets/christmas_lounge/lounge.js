@@ -129,30 +129,67 @@
     tog = el('button', 'lg-tog', hudEl); tog.type = 'button'; tog.textContent = '\u23F1'; tog.setAttribute('aria-expanded', 'false');
     tog.onclick = function (e) { e.stopPropagation(); var o = hudEl.classList.toggle('open'); tog.setAttribute('aria-expanded', o ? 'true' : 'false'); };
     addEventListener('resize', fit);
-    if (window.visualViewport) { /* pinch-zoom changes the visual viewport only; the stage is plain-sized so nothing needs to be redone */ }
+    addEventListener('orientationchange', function () { setTimeout(fit, 60); setTimeout(fit, 300); });
+    if (window.visualViewport) {
+      // iOS Safari toolbar show/hide and rotation change the visual viewport, not always window.innerHeight
+      visualViewport.addEventListener('resize', fit);
+      visualViewport.addEventListener('scroll', fit);
+    }
   }
 
   function applyLang() {
     var t = T(); btns.real.textContent = t.real; btns.demo.textContent = t.demo; btns.fast.textContent = t.fast; tog.title = tog.ariaLabel = t.tip;
     curK = null; lastLbl = '';
   }
-  // landscape/desktop: the whole room fits full-bleed. portrait phones: whole room at full width (no crop/zoom), caption + controls below it.
   // The stage is a naturally-sized box (px width/height + --u unit), NOT a 1920x1080 layer shrunk with transform: scale().
+  // Landscape / short viewports: 16:9 contain in the visible area under the header, flush to the top, letterbox on the sides only.
+  // Portrait: whole room at full width, caption + controls in the letterbox below (unchanged).
   var vw = 0, vh = 0, zs = 1, tx = 0, ty = 0, portrait = false;
+  function visibleBox() {
+    var vv = window.visualViewport;
+    return {
+      w: Math.round((vv && vv.width) || innerWidth || document.documentElement.clientWidth || 0),
+      h: Math.round((vv && vv.height) || innerHeight || document.documentElement.clientHeight || 0),
+      top: (vv && typeof vv.offsetTop === 'number') ? vv.offsetTop : (window.scrollY || 0)
+    };
+  }
+  function headerBand(vis) {
+    if (document.documentElement.classList.contains('is-immersive')) return 0;
+    var hd = document.querySelector('header.chrome');
+    if (!hd || hd.hidden || getComputedStyle(hd).display === 'none') return 0;
+    var bottom = hd.getBoundingClientRect().bottom - vis.top;
+    if (bottom <= 1 || bottom >= vis.h * 0.45) return 0;
+    return Math.max(0, Math.round(bottom));
+  }
   function fit() {
-    if (!stage) return;
-    var hd = document.querySelector('header.chrome'), top = hd ? Math.max(0, Math.round(hd.getBoundingClientRect().bottom)) : 0;
+    if (!stage || !root) return;
+    var vis = visibleBox(), top = headerBand(vis);
+    vw = Math.max(1, vis.w);
+    vh = Math.max(1, vis.h - top);
     root.style.top = top + 'px';
-    vw = root.clientWidth || innerWidth; vh = root.clientHeight || (innerHeight - top);
-    portrait = vw / vh < 1.1;
+    root.style.left = '0px';
+    root.style.right = 'auto';
+    root.style.bottom = 'auto';
+    root.style.width = vw + 'px';
+    root.style.height = vh + 'px';
+    portrait = vw <= vh;
     root.classList.toggle('lg-port', portrait);
-    zs = portrait ? vw / 1920 : Math.min(vw / 1920, vh / 1080);
-    var W = Math.round(1920 * zs), H = Math.round(1080 * zs);
-    tx = portrait ? 0 : Math.round((vw - W) / 2); ty = Math.round((vh - H) / 2);
+    root.classList.toggle('lg-land', !portrait);
+    var W, H;
     if (portrait) {
-      // whole room, full width, no crop/zoom; sits a little above centre so the caption and the controls fit below it
+      zs = vw / 1920;
+      W = Math.round(1920 * zs); H = Math.round(1080 * zs);
+      tx = 0;
       ty = Math.max(8, Math.round((vh - H) * 0.34));
       cap.style.top = Math.round(ty + H + 16) + 'px';
+      cap.style.bottom = '';
+    } else {
+      zs = Math.min(vw / 1920, vh / 1080);
+      W = Math.round(1920 * zs); H = Math.round(1080 * zs);
+      tx = Math.round((vw - W) / 2);
+      ty = Math.round((vh - H) / 2);
+      if (Math.abs(ty) <= 2) ty = 0;
+      cap.style.top = '';
     }
     stage.style.left = tx + 'px'; stage.style.top = ty + 'px'; stage.style.width = W + 'px'; stage.style.height = H + 'px';
     stage.style.setProperty('--u', (W / 1920).toFixed(5));
@@ -265,5 +302,5 @@
     lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
   function stop() { running = false; cancelAnimationFrame(raf); if (root) root.hidden = true; if (nat) nat.removeAttribute('src'); curK = null; preK = null; }
-  window.NineLounge = { start: start, stop: stop, relang: function () { if (built) applyLang(); }, CAST: CAST, cycleState: function () { return cycleState(); } };
+  window.NineLounge = { start: start, stop: stop, fit: fit, relang: function () { if (built) applyLang(); }, CAST: CAST, cycleState: function () { return cycleState(); } };
 })();

@@ -393,6 +393,34 @@
       font-size: 0.82rem;
     }
     .fs-hint[hidden] { display: none !important; }
+    /* CSS immersive mode: used when the Fullscreen API is missing (iPhone Safari) or fails */
+    html.is-immersive { overflow: hidden !important; }
+    html.is-immersive body { overflow: hidden !important; padding: 0 !important; }
+    html.is-immersive header.chrome,
+    html.is-immersive footer,
+    html.is-immersive .fs-hint { display: none !important; }
+    html.is-immersive #fsExitFab:not([hidden]) { display: inline-flex !important; }
+    #fsExitFab {
+      display: none;
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top, 0px));
+      right: calc(8px + env(safe-area-inset-right, 0px));
+      z-index: 40;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(12, 10, 20, 0.88);
+      color: var(--ink);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+    html[data-lounge="1"] #nf-hud,
+    html[data-lounge="1"] .nf-badge,
+    html.is-immersive #nf-hud,
+    html.is-immersive .nf-badge { display: none !important; }
+
     .fs-hint p { margin: 0; flex: 1 1 auto; }
     .fs-hint-go {
       border: 1px solid rgba(93, 255, 233, 0.55);
@@ -1422,6 +1450,7 @@
       <audio id="musicEl" preload="none" loop playsinline></audio>
     </div>
   </header>
+  <button type="button" class="sound-btn" id="fsExitFab" hidden aria-label="Exit full screen">Exit full screen</button>
   <div class="fs-hint" id="fsHint" hidden role="status">
     <p id="fsHintText"></p>
     <button type="button" class="fs-hint-go" id="fsHintGo" hidden></button>
@@ -4369,10 +4398,10 @@
       if (loungeLoading) return;
       loungeLoading = true;
       const css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=3';
+      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=4';
       document.head.appendChild(css);
       const js = document.createElement('script');
-      js.src = 'assets/christmas_lounge/lounge.js?v=3';
+      js.src = 'assets/christmas_lounge/lounge.js?v=4';
       js.onload = function () { loungeLoading = false; if (currentTheme === 'christmaslounge' && window.NineLounge) window.NineLounge.start(); };
       js.onerror = function () { loungeLoading = false; };
       document.head.appendChild(js);
@@ -4401,6 +4430,7 @@
       if (typeof applyAllAtmosphere === 'function') applyAllAtmosphere(virtualNow());
       if (typeof renderThemePicker === 'function') renderThemePicker();
       try { syncLounge(); } catch (e) {}
+      try { if (typeof updateAmbienceForWeather === 'function') updateAmbienceForWeather(); } catch (e) {}
       if (prevArt !== nextArt && typeof tiles !== 'undefined' && tiles && tiles.length && typeof applyVariant === 'function') {
         tiles.forEach(function (tile) {
           const p = tile.el.dataset.period;
@@ -5364,6 +5394,71 @@
           osc.start();
           lfo.start();
         });
+      } else if (kind === 'fire') {
+        // Indoor hearth: low rumble + occasional crackles. Theme sound for the Christmas Lounge / Fireplace.
+        const rumbleLp = retain(ctx.createBiquadFilter());
+        rumbleLp.type = 'lowpass';
+        rumbleLp.frequency.value = 220;
+        rumbleLp.Q.value = 0.6;
+        const rumbleG = retain(ctx.createGain());
+        rumbleG.gain.value = 0.09;
+        retain(loopNoise(ctx, rumbleLp, 5, 'brown'));
+        rumbleLp.connect(rumbleG);
+        rumbleG.connect(out);
+        const rumbleLfo = retain(ctx.createOscillator());
+        rumbleLfo.type = 'sine';
+        rumbleLfo.frequency.value = 0.11;
+        const rumbleLfoG = retain(ctx.createGain());
+        rumbleLfoG.gain.value = 0.025;
+        rumbleLfo.connect(rumbleLfoG);
+        rumbleLfoG.connect(rumbleG.gain);
+        rumbleLfo.start();
+        const midBp = retain(ctx.createBiquadFilter());
+        midBp.type = 'bandpass';
+        midBp.frequency.value = 1100;
+        midBp.Q.value = 0.7;
+        const midG = retain(ctx.createGain());
+        midG.gain.value = 0.035;
+        retain(loopNoise(ctx, midBp, 3.5, 'pink'));
+        midBp.connect(midG);
+        midG.connect(out);
+        const midLfo = retain(ctx.createOscillator());
+        midLfo.type = 'sine';
+        midLfo.frequency.value = 0.19;
+        const midLfoG = retain(ctx.createGain());
+        midLfoG.gain.value = 0.012;
+        midLfo.connect(midLfoG);
+        midLfoG.connect(midG.gain);
+        midLfo.start();
+        (function scheduleCrack() {
+          const wait = 400 + Math.random() * 1600;
+          const id = setTimeout(function () {
+            if (ctx.state === 'closed') return;
+            const dur = 0.04 + Math.random() * 0.11;
+            const len = Math.max(32, Math.floor(ctx.sampleRate * dur));
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              const env = Math.pow(1 - i / len, 1.6);
+              d[i] = (Math.random() * 2 - 1) * env;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1800 + Math.random() * 2800;
+            bp.Q.value = 1.2 + Math.random();
+            const g = ctx.createGain();
+            g.gain.value = 0.04 + Math.random() * 0.07;
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(out);
+            src.start();
+            src.onended = function () { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e2) {} };
+            scheduleCrack();
+          }, wait);
+          timers.push(id);
+        })();
       } else {
         // Gentle calm breeze (low-passed, slow gusts, very quiet). Birds / crickets stay sparse accents.
         const hp = retain(ctx.createBiquadFilter());
@@ -5441,7 +5536,17 @@
       ambienceMaster.gain.setValueAtTime(ambienceMaster.gain.value, now);
       ambienceMaster.gain.linearRampToValueAtTime(ambienceMasterTarget(), now + 0.4);
     }
+    function themeAmbienceKind() {
+      const id = (typeof currentTheme === 'string') ? currentTheme : '';
+      if (id === 'christmaslounge' || id === 'fireplace') return 'fire';
+      if (id === 'christmas') return 'fire';
+      if (id === 'snow') return 'snow';
+      if (id === 'rainy') return 'rain';
+      return '';
+    }
     function ambienceVariantKey() {
+      const themed = themeAmbienceKind();
+      if (themed) return themed;
       const ov = (typeof wxOverride === 'function') ? wxOverride() : '';
       const wx = youWeather;
       const kind = ov || (wx ? weatherKind(wx.code) : 'rain');
@@ -5461,8 +5566,9 @@
         return;
       }
       const wx = youWeather;
-      const kind = wx ? weatherKind(wx.code) : 'rain';
-      const isDay = wx ? !!wx.isDay : true;
+      const keyKind = (key.indexOf('clear-') === 0) ? 'clear' : key;
+      const kind = keyKind || (wx ? weatherKind(wx.code) : 'rain');
+      const isDay = key === 'clear-day' ? true : (key === 'clear-night' ? false : (wx ? !!wx.isDay : true));
       const next = buildAmbienceGraph(audioCtx, kind, isDay);
       next.gain.gain.value = 0;
       next.gain.connect(ambienceMaster);
@@ -5616,6 +5722,7 @@
       syncTempUnitUi();
       menuBtn.setAttribute('aria-label', s.settingsBtn);
       syncSoundLabels();
+      try { syncFsChrome(); } catch (e) {}
       tiles.forEach((tile) => {
         if (tile.room.visitor && tile.room.cityIsFallback) tile.room.city = s.yourCity;
         labelTile(tile);
@@ -5716,35 +5823,62 @@
       } catch (e) { return false; }
     }
     function canFullscreen() {
-      // iPhone/iPod (any iOS browser) cannot use the Fullscreen API; hide the control.
+      // True only when the browser's Fullscreen API can actually be used.
+      // iPhone/iPod (any iOS browser) does not support it on non-video elements.
       if (isIPhoneOrIPod()) return false;
       return fullscreenApiUsable();
     }
     function isStandalone() {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     }
-    function isFullscreen() {
+    function isNativeFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     }
+    function isImmersive() {
+      return isNativeFullscreen() || document.documentElement.classList.contains('is-immersive');
+    }
+    function isFullscreen() { return isImmersive(); }
+    function enterCssImmersive() {
+      document.documentElement.classList.add('is-immersive');
+      try { if (window.NineLounge && window.NineLounge.fit) window.NineLounge.fit(); } catch (e) {}
+      syncFsChrome();
+    }
+    function exitCssImmersive() {
+      document.documentElement.classList.remove('is-immersive');
+      try { if (window.NineLounge && window.NineLounge.fit) window.NineLounge.fit(); } catch (e) {}
+      syncFsChrome();
+    }
     function enterFullscreen() {
-      const el = document.documentElement;
-      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
-      if (fn) {
-        try { const p = fn.call(el); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      if (isStandalone()) return;
+      if (canFullscreen()) {
+        const el = document.documentElement;
+        const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+        if (fn) {
+          try {
+            const p = fn.call(el);
+            if (p && p.catch) p.catch(function () { enterCssImmersive(); });
+            return;
+          } catch (e) { enterCssImmersive(); return; }
+        }
       }
+      enterCssImmersive();
     }
     function exitFullscreen() {
-      const fn = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
-      if (fn) {
-        try { const p = fn.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      if (isNativeFullscreen()) {
+        const fn = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+        if (fn) {
+          try { const p = fn.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        }
       }
+      if (document.documentElement.classList.contains('is-immersive')) exitCssImmersive();
     }
     function toggleFullscreen() {
-      if (isFullscreen()) exitFullscreen();
+      if (isImmersive()) exitFullscreen();
       else enterFullscreen();
     }
     function collapseMobileToolbar() {
       try {
+        if (currentTheme === 'christmaslounge' || document.documentElement.classList.contains('is-immersive')) return;
         if (!window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches) return;
       } catch (e) { return; }
       const prev = (typeof centeringYou !== 'undefined') ? centeringYou : false;
@@ -5759,21 +5893,28 @@
       const hint = document.getElementById('fsHint');
       const hintText = document.getElementById('fsHintText');
       const go = document.getElementById('fsHintGo');
+      const exitFab = document.getElementById('fsExitFab');
+      const on = isImmersive();
       if (btn) {
-        const show = canFullscreen() && !isStandalone();
+        // Show on iPhone too: CSS immersive mode fills the viewport when the Fullscreen API is missing.
+        const show = !isStandalone();
         btn.hidden = !show;
-        const on = isFullscreen();
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         const name = on ? (s.fsExit || 'Exit full screen') : (s.fsBtn || 'Full screen');
         btn.setAttribute('title', name);
         btn.setAttribute('aria-label', name);
         if (label) label.textContent = name;
       }
+      if (exitFab) {
+        const cssOn = document.documentElement.classList.contains('is-immersive');
+        exitFab.hidden = !cssOn;
+        exitFab.textContent = s.fsExit || 'Exit full screen';
+        exitFab.setAttribute('aria-label', s.fsExit || 'Exit full screen');
+      }
       if (hint && hintText && !hint.hidden) {
-        const ios = !canFullscreen() && !isStandalone();
-        hintText.textContent = ios ? (s.a2hsHint || '') : (s.fsHint || '');
+        hintText.textContent = s.fsHint || '';
         if (go) {
-          go.hidden = ios;
+          go.hidden = false;
           go.textContent = s.fsBtn || 'Full screen';
         }
       }
@@ -5789,25 +5930,20 @@
       const s = t();
       const hintText = document.getElementById('fsHintText');
       const go = document.getElementById('fsHintGo');
-      if (canFullscreen()) {
+      if (!isStandalone()) {
         let seen = '';
         try { seen = localStorage.getItem('ninelives.fsHintSeen') || ''; } catch (e) {}
         if (seen) return;
         hintText.textContent = s.fsHint || 'Tap for full screen';
         if (go) { go.hidden = false; go.textContent = s.fsBtn || 'Full screen'; }
         hint.hidden = false;
-      } else if (isIPhoneSafari()) {
-        let seen = '';
-        try { seen = localStorage.getItem('ninelives.a2hsHintSeen') || ''; } catch (e) {}
-        if (seen) return;
-        hintText.textContent = s.a2hsHint || 'Add to Home Screen for full screen';
-        if (go) go.hidden = true;
-        hint.hidden = false;
       }
     }
     (function setupFullscreen() {
       const btn = document.getElementById('fsBtn');
       if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); toggleFullscreen(); });
+      const exitFab = document.getElementById('fsExitFab');
+      if (exitFab) exitFab.addEventListener('click', function (e) { e.preventDefault(); exitFullscreen(); });
       const go = document.getElementById('fsHintGo');
       if (go) go.addEventListener('click', function (e) {
         e.preventDefault();
@@ -5817,18 +5953,34 @@
       const dismiss = document.getElementById('fsHintDismiss');
       if (dismiss) dismiss.addEventListener('click', function (e) {
         e.preventDefault();
-        dismissHint(canFullscreen() ? 'ninelives.fsHintSeen' : 'ninelives.a2hsHintSeen');
+        dismissHint('ninelives.fsHintSeen');
       });
       const chrome = document.querySelector('header.chrome');
       if (chrome) chrome.addEventListener('dblclick', function (e) {
-        if (!canFullscreen()) return;
         if (e.target.closest && e.target.closest('button, a, input, label')) return;
         toggleFullscreen();
       });
-      document.addEventListener('fullscreenchange', syncFsChrome);
-      document.addEventListener('webkitfullscreenchange', syncFsChrome);
+      document.addEventListener('fullscreenchange', function () {
+        if (isNativeFullscreen()) document.documentElement.classList.remove('is-immersive');
+        syncFsChrome();
+        try { if (window.NineLounge && window.NineLounge.fit) window.NineLounge.fit(); } catch (e) {}
+      });
+      document.addEventListener('webkitfullscreenchange', function () {
+        if (isNativeFullscreen()) document.documentElement.classList.remove('is-immersive');
+        syncFsChrome();
+        try { if (window.NineLounge && window.NineLounge.fit) window.NineLounge.fit(); } catch (e) {}
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.documentElement.classList.contains('is-immersive')) {
+          e.preventDefault();
+          exitCssImmersive();
+        }
+      });
       window.addEventListener('orientationchange', function () {
-        setTimeout(collapseMobileToolbar, 350);
+        setTimeout(function () {
+          collapseMobileToolbar();
+          try { if (window.NineLounge && window.NineLounge.fit) window.NineLounge.fit(); } catch (e2) {}
+        }, 350);
       });
       syncFsChrome();
       maybeShowHints();
@@ -5853,7 +6005,7 @@
     syncFsChrome();
 
     // Expose a tiny hook so future settings can swap room art without rewriting clocks/themes.
-    window.NineLives = { SETTINGS, CURRENT_SETTING, THEMES, THEME_SCHEDULE, THEME_SCHEDULE_TZ, THEME_SCHEDULE_DEFAULT, ROOMS, CITY_TABLE, CITY_NAMES, CHAR_NAMES, locChar, displayName, periodForHour, DEFAULT_LANG, resolveLang, YOU_NAME, weatherKind, formatLocale, visitorHourCycle, roomZone, timeBlockId, hourOverride, dateOverride, virtualNow, sortOuterSlots, utcOffsetMinutes, todForRoom, effectiveWeatherKind, wxRefreshMs, setTheme, applyResolvedTheme, scheduledThemeAt, scheduledReadyThemeAt, resolveActiveTheme, readThemeOverride, writeThemeOverride, snapVisitorCity, metroHubByName, coordsForCityKey, coordsForRoom, validCoords, resolveVisitorCoords, visitorIsNeighborOf, neighborSpeechLines, extraCityCoords, speechLinesFor, THEME_SPEECH, THEME_FX, THEME_OVERLAY_WX, WINDOW_RECTS, VIEW_BOX, HEARTH_POS, WARM_ALT, PROP_POS, TREE_POS, roomIsCold, roomIsHot, roomColdFor, roomScene, COLD_MAX_C, METRO_HUBS, canFullscreen, fullscreenApiUsable, isIPhoneOrIPod, isIPhoneSafari, themeHasArt, visualThemeId, artFolder, sceneKey, defaultTempUnit, readTempUnit, writeTempUnit, useFahrenheit, setTempUnit, paintAllWeather };
+    window.NineLives = { SETTINGS, CURRENT_SETTING, THEMES, THEME_SCHEDULE, THEME_SCHEDULE_TZ, THEME_SCHEDULE_DEFAULT, ROOMS, CITY_TABLE, CITY_NAMES, CHAR_NAMES, locChar, displayName, periodForHour, DEFAULT_LANG, resolveLang, YOU_NAME, weatherKind, formatLocale, visitorHourCycle, roomZone, timeBlockId, hourOverride, dateOverride, virtualNow, sortOuterSlots, utcOffsetMinutes, todForRoom, effectiveWeatherKind, wxRefreshMs, setTheme, applyResolvedTheme, scheduledThemeAt, scheduledReadyThemeAt, resolveActiveTheme, readThemeOverride, writeThemeOverride, snapVisitorCity, metroHubByName, coordsForCityKey, coordsForRoom, validCoords, resolveVisitorCoords, visitorIsNeighborOf, neighborSpeechLines, extraCityCoords, speechLinesFor, THEME_SPEECH, THEME_FX, THEME_OVERLAY_WX, WINDOW_RECTS, VIEW_BOX, HEARTH_POS, WARM_ALT, PROP_POS, TREE_POS, roomIsCold, roomIsHot, roomColdFor, roomScene, COLD_MAX_C, METRO_HUBS, canFullscreen, fullscreenApiUsable, isIPhoneOrIPod, isIPhoneSafari, isImmersive, isNativeFullscreen, toggleFullscreen, enterFullscreen, exitFullscreen, themeAmbienceKind, ambienceState: function () { return { muted: ambienceMuted, unlocked: ambienceUnlocked, key: ambienceKey, ctx: audioCtx ? audioCtx.state : '', gain: (ambienceMaster && audioCtx) ? ambienceMaster.gain.value : 0, target: typeof ambienceMasterTarget === 'function' ? ambienceMasterTarget() : 0, musicOn: musicOn, musicSrc: musicEl ? (musicEl.getAttribute('src') || '') : '', musicPaused: musicEl ? !!musicEl.paused : true, musicTime: musicEl ? musicEl.currentTime : 0 }; }, themeHasArt, visualThemeId, artFolder, sceneKey, defaultTempUnit, readTempUnit, writeTempUnit, useFahrenheit, setTempUnit, paintAllWeather };
   })();
   </script>
   <script>
