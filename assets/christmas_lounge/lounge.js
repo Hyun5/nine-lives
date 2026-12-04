@@ -29,7 +29,7 @@
   };
 
   var built = false, running = false, raf = 0;
-  var root, stage, cv, cx, nat, lab, bubEl, nameEl, hudEl, panelEl, tog, lblEl, barEl, btns = {};
+  var root, stage, cv, cx, nat, lab, bubEl, nameEl, hudEl, cap, capName, capText, panelEl, tog, lblEl, barEl, btns = {};
   var elRoom, elCore, elFloor, elLamp;
   var Q, PER = 1, demoSec = 0, t0 = 0, frozen = false, curK = null, preK = null, lastLbl = '';
   var REAL_VIS = 120, REAL_FADE = 8;
@@ -104,6 +104,9 @@
     for (var q = 0; q < 150; q++) { var z = Math.pow(rnd(), 1.6);
       flakes.push({ x: rnd() * 1000 * S, y: rnd() * 320 * S, z: z, r: 1.2 + z * 3.2, v: 28 + z * 70, ph: rnd() * 6.28, sw: 8 + rnd() * 22 }); }
 
+    // portrait phones: the whole 16:9 room is shown uncropped, so name + speech go in a caption below it (readable size)
+    cap = el('div', 'lg-cap', root); capName = el('div', 'lg-cname', cap); capText = el('div', 'lg-ctext', cap);
+
     // preview control
     hudEl = el('div', 'lg-hud', root);
     panelEl = el('div', 'lg-panel', hudEl);
@@ -121,20 +124,27 @@
     var t = T(); btns.real.textContent = t.real; btns.demo.textContent = t.demo; btns.fast.textContent = t.fast; tog.title = tog.ariaLabel = t.tip;
     curK = null; lastLbl = '';
   }
-  // landscape: the whole room fits. portrait phones: zoom in and slowly pan to whoever is on screen (otherwise the room is a thin strip).
-  var vw = 0, vh = 0, zs = 1, portrait = false, fx = 1000, tgtX = 1000;
+  // landscape/desktop: the whole room fits full-bleed. portrait phones: whole room at full width (no crop/zoom), caption + controls below it.
+  var vw = 0, vh = 0, zs = 1, ty = 0, portrait = false;
   function fit() {
     if (!stage) return;
     var hd = document.querySelector('header.chrome'), top = hd ? Math.max(0, Math.round(hd.getBoundingClientRect().bottom)) : 0;
     root.style.top = top + 'px';
     vw = root.clientWidth || innerWidth; vh = root.clientHeight || (innerHeight - top);
     portrait = vw / vh < 1.1;
-    zs = portrait ? Math.min(vh / 1080, vw / 1920 * 2.4) : Math.min(vw / 1920, vh / 1080);
+    root.classList.toggle('lg-port', portrait);
+    zs = portrait ? vw / 1920 : Math.min(vw / 1920, vh / 1080);
+    ty = (vh - 1080 * zs) / 2;
+    if (portrait) {
+      // whole room, full width, no crop/zoom; sits a little above centre so the caption and the controls fit below it
+      ty = Math.max(8, (vh - 1080 * zs) * 0.34);
+      cap.style.top = Math.round(ty + 1080 * zs + 16) + 'px';
+    }
     place();
   }
   function place() {
-    var tx = portrait ? Math.max(vw - 1920 * zs, Math.min(0, vw / 2 - fx * zs)) : (vw - 1920 * zs) / 2;
-    stage.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ((vh - 1080 * zs) / 2).toFixed(1) + 'px) scale(' + zs.toFixed(4) + ')';
+    var tx = portrait ? 0 : (vw - 1920 * zs) / 2;
+    stage.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + zs.toFixed(4) + ')';
   }
 
   /* ---------- cast ---------- */
@@ -142,6 +152,7 @@
   function setCard(k) {
     var c = CAST[((k % 18) + 18) % 18], h = HEAD[c[0]], ko = isKo();
     nat.src = srcFor(k); nameEl.textContent = ko && KO_NAME[c[1]] ? KO_NAME[c[1]] : c[1]; bubEl.textContent = ko ? c[3] : c[2];
+    var spn = SPOT_NAMES[((k % 4) + 4) % 4]; capName.textContent = nameEl.textContent + ' \u00B7 ' + (ko ? spn[2] : spn[1]); capText.textContent = bubEl.textContent;
     lab._x = Math.max(150, Math.min(1700, h[0] * S)); lab._y = h[1] * S; curK = k;
     if (preK !== k + 1) { var im = new Image(); im.src = srcFor(k + 1); preK = k + 1; }
   }
@@ -151,7 +162,7 @@
     var env = (t < 0 || t > v) ? 0 : smooth(t / f) * (1 - smooth((t - (v - f)) / f));
     nat.style.opacity = env.toFixed(3);
     var lo = Math.max(0, Math.min(1, (env - 0.25) / 0.75)), br = Math.sin(ms / 1000 * 1.3) * 2.5;
-    lab.style.opacity = lo.toFixed(3);
+    lab.style.opacity = lo.toFixed(3); cap.style.opacity = lo.toFixed(3); cap.style.transform = 'translateY(' + ((1 - lo) * 6).toFixed(1) + 'px)';
     lab.style.transform = 'translate(' + lab._x + 'px,' + (lab._y + br + (1 - lo) * 8) + 'px)';
     return env;
   }
@@ -204,7 +215,6 @@
     elRoom.style.opacity = fb.toFixed(3); elFloor.style.opacity = (fa * 0.95).toFixed(3); elLamp.style.opacity = (0.9 + 0.06 * Math.sin(tt * 2.3)).toFixed(3);
 
     var st = cycleState(), env = updateCard(st, ts); updateHud(st, env);
-    if (portrait) { if (frozen) fx = env > 0.05 ? lab._x : 1000; tgtX = env > 0.05 ? lab._x : 1000; fx += (tgtX - fx) * Math.min(1, dt * 1.6); place(); }
     raf = requestAnimationFrame(frame);
   }
 

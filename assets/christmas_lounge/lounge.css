@@ -59,3 +59,25 @@ body.wx-paused #lounge .tw i { animation-play-state: paused; }
 /* lounge mode: the nine-room grid is parked (not removed) */
 html[data-lounge="1"], html[data-lounge="1"] body { overflow: hidden; }
 html[data-lounge="1"] main, html[data-lounge="1"] footer { display: none; }
+
+/* ---- portrait phones: whole 16:9 room, full width, uncropped; caption + controls live in the cosy letterbox ---- */
+#lounge .lg-cap { display: none; }
+#lounge::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; }
+#lounge.lg-port { background: #07060b; }
+#lounge.lg-port .lg-blur { filter: blur(44px) brightness(.44) saturate(1.2) sepia(.3); }
+#lounge.lg-port::after { display: block;
+  background: radial-gradient(120% 70% at 50% 42%, rgba(255,140,50,.14), transparent 62%), radial-gradient(130% 110% at 50% 45%, transparent 48%, rgba(4,3,8,.62) 100%); }
+#lounge.lg-port .lg-stage { box-shadow: 0 0 0 1px rgba(255,200,140,.10), 0 0 60px rgba(255,130,40,.20), 0 10px 40px rgba(0,0,0,.55); z-index: 2; }
+#lounge.lg-port .lg-lab { display: none; }
+#lounge.lg-port .lg-cap { display: flex; flex-direction: column; align-items: center; gap: 8px; position: absolute; left: 12px; right: 12px; z-index: 3;
+  pointer-events: none; text-align: center; will-change: opacity, transform; }
+#lounge .lg-cname { padding: 4px 14px 5px; border-radius: 999px; background: rgba(20,14,10,.72); border: 1px solid rgba(255,214,160,.34);
+  font-size: 15px; font-weight: 600; letter-spacing: .05em; color: #ffe9cc; max-width: 100%; }
+#lounge .lg-ctext { max-width: 100%; padding: 9px 16px 10px; border-radius: 16px; background: rgba(20,14,10,.62); border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 6px 22px rgba(0,0,0,.35); font-size: 17px; line-height: 1.35; color: #f8f1ff; }
+#lounge.lg-port .lg-hud { z-index: 5; right: 12px; bottom: 14px; left: 64px; align-items: flex-end; }
+#lounge.lg-port .lg-panel { min-width: 0; width: 100%; max-width: 330px; }
+#lounge.lg-port .lg-panel .lg-lbl { display: none; }
+#lounge.lg-port .lg-panel { padding: 8px 9px; gap: 7px; }
+#lounge.lg-port .lg-panel .lg-btns { flex-wrap: nowrap; gap: 5px; }
+#lounge.lg-port .lg-panel button { flex: 1 1 0; white-space: nowrap; font-size: 12px; padding: 6px 4px; }
