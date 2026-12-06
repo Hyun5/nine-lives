@@ -5,8 +5,11 @@
 Nine cozy study rooms in nine cities, each with a live local clock — a quiet place to study, write, or just leave on in the background.
 
 [![Live demo](https://img.shields.io/badge/Live-nine--lives--394.netlify.app-7fffd4?style=for-the-badge)](https://nine-lives-394.netlify.app)
+[![Built with Grok](https://img.shields.io/badge/Built%20with-Grok-000000?style=for-the-badge)](https://grok.com)
 
 **Live:** [https://nine-lives-394.netlify.app](https://nine-lives-394.netlify.app)
+
+**Built with Grok.**
 
 ![Nine Lives desktop — nine study rooms with live city clocks](docs/screenshots/desktop-1280x800.png)
 
@@ -32,7 +35,7 @@ Nine cozy study rooms in nine cities, each with a live local clock — a quiet p
 
 ## How it was built
 
-Nine Lives is a static, single-page app: one `index.html` of HTML, CSS, and vanilla JavaScript, with stills and H.264 scene loops served as files under `assets/`. There is no framework and no bundler for the page itself.
+Nine Lives was built with Grok. It is a static, single-page app: one `index.html` of HTML, CSS, and vanilla JavaScript, with stills and H.264 scene loops served as files under `assets/`. There is no framework and no bundler for the page itself.
 
 `index.template.html` is the source. `build.py` writes `index.html` from that template (media stays as files, never inlined). The site is deployed to Netlify. A couple of Netlify Functions (`/api/hit`, `/stats`) keep an owner-only visitor counter in Netlify Blobs. Clocks use the `Intl` API and IANA time zones. Visitor city comes from `ipapi.co`, then `ipwho.is` as a fallback. Weather comes from the Open-Meteo forecast API. Ambience is a mix of HTML audio and the Web Audio API.
 
