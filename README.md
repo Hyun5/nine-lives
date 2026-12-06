@@ -4,10 +4,10 @@
 
 Nine cozy study rooms in nine cities, each with a live local clock — a quiet place to study, write, or just leave on in the background.
 
-[![Live demo](https://img.shields.io/badge/Live-nine--lives--club.netlify.app-7fffd4?style=for-the-badge)](https://nine-lives-club.netlify.app)
+[![Live demo](https://img.shields.io/badge/Live-nine--lives--394.netlify.app-7fffd4?style=for-the-badge)](https://nine-lives-394.netlify.app)
 [![Built with Grok](https://img.shields.io/badge/Built%20with-Grok-000000?style=for-the-badge)](https://grok.com)
 
-**Live:** [https://nine-lives-club.netlify.app](https://nine-lives-club.netlify.app)
+**Live:** [https://nine-lives-394.netlify.app](https://nine-lives-394.netlify.app)
 
 **Built with Grok.**
 
