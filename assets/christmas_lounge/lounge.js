@@ -5,6 +5,7 @@
   if (window.NineLounge) return;
   var BASE = (function () { var s = document.currentScript; return s && s.src ? s.src.replace(/[^\/]*$/, '') : 'assets/christmas_lounge/'; })();
   var S = 1920 / 1024;                                             // reference-art coords (1024 wide) -> stage px
+  var VER = '8';                                                   // cutout cache-bust (v8: re-drawn, fully opaque, re-scaled cutouts)
 
   var CAST = [
     ['mia','Mia','the lights look so warm','불빛이 참 따뜻하다'], ['julian','Julian','carols on low','캐럴 작게 틀어놨어'],
@@ -20,8 +21,10 @@
   var KO_NAME = { Lani: '라니' };
   // spots: Desk = Study, Sofa / Window Bench / Rug = Rest (alternating girl, boy across the roster)
   var SPOT_NAMES = [['desk','Desk','책상'], ['sofa','Sofa','소파'], ['bench','Window','창가'], ['rug','Rug','러그']];
-  var HEAD = {mia:[170,225],julian:[850,205],sora:[205,150],callum:[385,275],hana:[255,205],emre:[875,205],lani:[200,150],jiho:[490,230],aya:[305,195],
-              kai:[845,205],nao:[190,150],tane:[385,225],lin:[390,150],arjun:[865,205],mio:[180,152],mateo:[475,220],coco:[380,165],tobi:[885,205]};
+  // v8: label anchors follow the re-scaled cutouts (top of each head, 1024-wide reference coords)
+  var HEAD = {mia:[279, 301],julian:[915,300],sora:[217,215],callum:[450,374],hana:[290, 299],emre:[950,310],
+              lani:[222,214],jiho:[496,367],aya:[285, 305],kai:[932,306],nao:[216,221],tane:[456,374],
+              lin:[286, 300],arjun:[929,300],mio:[228,215],mateo:[482,367],coco:[281, 302],tobi:[922,300]};
   var FILE = {}; CAST.forEach(function (c, i) { FILE[c[0]] = ('0' + (i + 1)).slice(-2) + '_' + c[0]; });
   var TXT = {
     en: { real: 'Real-time (1h)', demo: 'Demo (12s/hr)', fast: 'Fast (4s/hr)', hour: 'Hour', next: 'next', tip: 'Preview speed' },
@@ -30,7 +33,7 @@
 
   var built = false, running = false, raf = 0;
   var root, stage, cv, cx, nat, lab, bubEl, nameEl, hudEl, cap, capName, capText, panelEl, tog, lblEl, barEl, btns = {};
-  var gcv, gx, SPR = {}, LIGHTS = [];
+  var gcv, gx, mcv, mx, maskSrc = '', SPR = {}, LIGHTS = [];
   var FXW = 960, FXH = 540;                                         // fixed, small canvas backing stores (never scaled by devicePixelRatio)
   var Q, PER = 1, demoSec = 0, t0 = 0, frozen = false, curK = null, preK = null, lastLbl = '';
   var REAL_VIS = 120, REAL_FADE = 8;
@@ -99,6 +102,9 @@
     cv = el('canvas', 'lg-fx', stage); cv.width = FXW; cv.height = FXH; cx = cv.getContext('2d'); cx.scale(FXW / 1920, FXW / 1920);
     nat = el('img', 'lg-nat', stage); nat.alt = ''; nat.decoding = 'async';
     gcv = el('canvas', 'lg-gl', stage); gcv.width = FXW; gcv.height = FXH; gx = gcv.getContext('2d'); gx.scale(FXW / 1920, FXW / 1920);
+    // v8: off-DOM 960x540 alpha mask of the current character, so lights/glows never paint over people
+    mcv = document.createElement('canvas'); mcv.width = FXW; mcv.height = FXH; mx = mcv.getContext('2d');
+    nat.addEventListener('load', function () { mx.clearRect(0, 0, FXW, FXH); try { mx.drawImage(nat, 0, 0, FXW, FXH); maskSrc = nat.src; } catch (e) { maskSrc = ''; } });
     el('div', 'lg-shade', stage);
     lab = el('div', 'lg-lab', stage); lab.style.width = '0'; lab.style.height = '0';
     bubEl = el('div', 'lg-bubble', lab); nameEl = el('div', 'lg-name', lab);
@@ -202,10 +208,10 @@
   }
 
   /* ---------- cast ---------- */
-  function srcFor(k) { var c = CAST[((k % 18) + 18) % 18]; return BASE + FILE[c[0]] + '.webp'; }
+  function srcFor(k) { var c = CAST[((k % 18) + 18) % 18]; return BASE + FILE[c[0]] + '.webp?v=' + VER; }
   function setCard(k) {
     var c = CAST[((k % 18) + 18) % 18], h = HEAD[c[0]], ko = isKo();
-    nat.src = srcFor(k); nameEl.textContent = ko && KO_NAME[c[1]] ? KO_NAME[c[1]] : c[1]; bubEl.textContent = ko ? c[3] : c[2];
+    var ns = srcFor(k); if (nat.getAttribute('src') !== ns) { maskSrc = ''; mx.clearRect(0, 0, FXW, FXH); nat.src = ns; } nameEl.textContent = ko && KO_NAME[c[1]] ? KO_NAME[c[1]] : c[1]; bubEl.textContent = ko ? c[3] : c[2];
     var spn = SPOT_NAMES[((k % 4) + 4) % 4]; capName.textContent = nameEl.textContent + ' \u00B7 ' + (ko ? spn[2] : spn[1]); capText.textContent = bubEl.textContent;
     lab._x = Math.max(150, Math.min(1700, h[0] * S)); lab._y = h[1] * S; curK = k;
     if (preK !== k + 1) { var im = new Image(); im.src = srcFor(k + 1); preK = k + 1; }
@@ -285,8 +291,9 @@
     // hearth glow, lamps, fairy lights and candles: ONE small canvas (one screen-blended layer instead of ~80 DOM layers)
     var fa = 0.86 + 0.10 * Math.sin(tt * 7.3) + 0.06 * Math.sin(tt * 12.9 + 1) + 0.05 * Math.sin(tt * 3.1) + (Math.random() - .5) * 0.05;
     var fb = 0.90 + 0.07 * Math.sin(tt * 5.1 + 2) + 0.04 * Math.sin(tt * 9.7) + (Math.random() - .5) * 0.03;
+    var st = cycleState(), env = updateCard(st, ts); updateHud(st, env);
     gx.clearRect(0, 0, 1920, 1080); gx.globalCompositeOperation = 'lighter';
-    glow(gx, 1425, 640, 1250, 900, [[0,'rgba(255,128,36,.30)'],[.55,'rgba(255,110,30,.10)'],[.78,'rgba(255,110,30,0)'],[1,'rgba(255,110,30,0)']], fb);
+    // local lights first (fire core, hearth floor, lamps, fairy/tree lights, candles) ...
     glow(gx, 1425, 600, 300, 230, [[0,'rgba(255,196,96,.62)'],[.55,'rgba(255,140,50,.22)'],[.8,'rgba(255,140,50,0)'],[1,'rgba(255,140,50,0)']], Math.max(0.5, fa), 1 + (fa - 0.86) * 0.12);
     glow(gx, 1450, 735, 520, 120, [[0,'rgba(255,150,60,.34)'],[.75,'rgba(255,150,60,0)'],[1,'rgba(255,150,60,0)']], fa * 0.95);
     var la = 0.9 + 0.06 * Math.sin(tt * 2.3);
@@ -295,9 +302,14 @@
     for (var n = 0; n < LIGHTS.length; n++) { var l = LIGHTS[n], a, sz = l.box * l.sc;
       if (l.cd) { var cc = candle(l, tt); a = cc[0]; sz = l.box * cc[1]; } else a = twinkle(l, tt);
       gx.globalAlpha = a; gx.drawImage(SPR[l.k], l.x - sz / 2, l.y - sz / 2, sz, sz); }
+    // ... then punch the character out of them, so no light dot, glow or sparkle ever sits on top of a person
+    if (maskSrc && env > 0.003) {
+      gx.save(); gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'destination-out'; gx.globalAlpha = Math.min(1, env);
+      gx.drawImage(mcv, 0, 0); gx.restore(); gx.globalCompositeOperation = 'lighter';
+    }
+    // the broad warm room wash from the hearth is light falling on everything, people included
+    glow(gx, 1425, 640, 1250, 900, [[0,'rgba(255,128,36,.30)'],[.55,'rgba(255,110,30,.10)'],[.78,'rgba(255,110,30,0)'],[1,'rgba(255,110,30,0)']], fb);
     gx.globalAlpha = 1; gx.globalCompositeOperation = 'source-over';
-
-    var st = cycleState(), env = updateCard(st, ts); updateHud(st, env);
   }
 
   function start() {

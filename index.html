@@ -4399,10 +4399,10 @@
       if (loungeLoading) return;
       loungeLoading = true;
       const css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=7';
+      css.rel = 'stylesheet'; css.href = 'assets/christmas_lounge/lounge.css?v=8';
       document.head.appendChild(css);
       const js = document.createElement('script');
-      js.src = 'assets/christmas_lounge/lounge.js?v=7';
+      js.src = 'assets/christmas_lounge/lounge.js?v=8';
       js.onload = function () { loungeLoading = false; if (currentTheme === 'christmaslounge' && window.NineLounge) window.NineLounge.start(); };
       js.onerror = function () { loungeLoading = false; };
       document.head.appendChild(js);
