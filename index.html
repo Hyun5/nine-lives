@@ -1349,6 +1349,15 @@
     .tplace { position: absolute; inset: 0; pointer-events: none; }
     html[data-visual-theme="library"] .page-sky .sky-wx { opacity: 1; background: radial-gradient(1000px 600px at 50% 110%, rgba(255, 190, 110, 0.14), transparent 60%), radial-gradient(900px 520px at 15% 0%, rgba(60, 120, 80, 0.12), transparent 55%); }
     html[data-visual-theme="cafe"] .page-sky .sky-wx { opacity: 1; background: radial-gradient(1000px 600px at 50% 110%, rgba(200, 130, 70, 0.18), transparent 60%); }
+    /* Train Sunrise: warm sunrise wash over the page, gentle glow pulse on each train window scene. */
+    html[data-visual-theme="trainsunrise"] .page-sky .sky-wx { opacity: 1; background: radial-gradient(1000px 600px at 80% -10%, rgba(255, 190, 120, 0.22), transparent 60%), radial-gradient(900px 520px at 10% 100%, rgba(255, 140, 150, 0.10), transparent 55%); }
+    html[data-visual-theme="trainsunrise"] .vis::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background: linear-gradient(115deg, rgba(255, 214, 150, 0.16), rgba(255, 170, 120, 0.05) 45%, transparent 70%);
+      mix-blend-mode: screen; opacity: 0.75;
+      animation: trainSunriseGlow 9s ease-in-out infinite alternate;
+    }
+    @keyframes trainSunriseGlow { from { opacity: 0.45; } to { opacity: 0.9; } }
     html[data-visual-theme="classroom"] .page-sky .sky-wx { opacity: 1; background: radial-gradient(1000px 600px at 50% -10%, rgba(140, 180, 230, 0.14), transparent 60%), radial-gradient(900px 520px at 85% 0%, rgba(60, 200, 110, 0.08), transparent 55%); }
     html[data-visual-theme="snow"] .page-sky .sky-wx { background: linear-gradient(180deg, rgba(120, 130, 146, 0.2), rgba(20, 24, 34, 0.3)); }
     .theme-cast { font-size: 0.62rem; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(140, 200, 255, 0.45); color: #9fd0ff; }
@@ -1513,7 +1522,10 @@
       // cafe or classroom of their city (assets/rooms_<theme>, stills only). Selectable only.
       { id: 'library',    name: 'Library',           nameKo: '도서관',     status: 'ready', linkWeather: false, linkTime: false },
       { id: 'cafe',       name: 'Cafe',              nameKo: '카페',       status: 'ready', linkWeather: false, linkTime: false },
-      { id: 'classroom',  name: 'Classroom',         nameKo: '교실',       status: 'ready', linkWeather: false, linkTime: false }
+      { id: 'classroom',  name: 'Classroom',         nameKo: '교실',       status: 'ready', linkWeather: false, linkTime: false },
+      // Train Sunrise: each of the nine rides a train in her own city at sunrise
+      // (approved art, assets/rooms_trainsunrise, stills only; one scene for all hours).
+      { id: 'trainsunrise', name: 'Train Sunrise',   nameKo: '기차 일출',   status: 'ready', linkWeather: false, linkTime: false }
     ];
     // Weekly auto theme. Switches at Sunday 10:00 America/New_York, the Sunday
     // before that theme's Wednesday YouTube release. Entries are inclusive start
@@ -1528,7 +1540,8 @@
       { at: '2026-12-06 10:00', theme: 'christmas' },
       { at: '2026-12-13 10:00', theme: 'snow' },
       { at: '2026-12-20 10:00', theme: 'fireplace' },
-      { at: '2026-12-27 10:00', theme: 'sunlight' }
+      { at: '2026-12-27 10:00', theme: 'sunlight' },
+      { at: '2026-12-30 00:00', theme: 'trainsunrise' }
     ];
     const THEME_STORAGE_KEY = 'ninelives.theme';
     let currentTheme = 'rainy';
@@ -1545,7 +1558,7 @@
         themes: 'Themes',
         roomsLabel: 'Nine rooms, each in a different city',
         inCity: '{name} in {city}', footerRights: 'All rights reserved.', yourCity: 'Your City', yourTime: 'Your time', ytLabel: 'SuperAlex on YouTube', fsBtn: 'Full screen', fsExit: 'Exit full screen', fsHint: 'Tap for full screen', a2hsHint: 'Add to Home Screen for full screen',
-        theme: { rainy: 'Rainy Window', moonlight: 'Moonlight Window', moonlightboy: 'Moonlight Window', studyroom: 'Late Night Study Room', christmas: 'Christmas', christmaslounge: 'Christmas Lounge', snow: 'Snow', fireplace: 'Fireplace', sunlight: 'Winter Sunlight Window', library: 'Library', cafe: 'Cafe', classroom: 'Classroom' },
+        theme: { rainy: 'Rainy Window', moonlight: 'Moonlight Window', moonlightboy: 'Moonlight Window', studyroom: 'Late Night Study Room', christmas: 'Christmas', christmaslounge: 'Christmas Lounge', snow: 'Snow', fireplace: 'Fireplace', sunlight: 'Winter Sunlight Window', library: 'Library', cafe: 'Cafe', classroom: 'Classroom', trainsunrise: 'Train Sunrise' },
         wx: { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', thunder: 'Thunder' }
       },
       ko: {
@@ -1555,7 +1568,7 @@
         themes: '테마',
         roomsLabel: '서로 다른 도시에 있는 아홉 개의 방',
         inCity: '{city}의 {name}', footerRights: '모든 권리 보유.', yourCity: '당신의 도시', yourTime: '당신의 시간', ytLabel: 'YouTube의 SuperAlex', fsBtn: '전체 화면', fsExit: '전체 화면 종료', fsHint: '탭하면 전체 화면', a2hsHint: '전체 화면은 홈 화면에 추가하세요',
-        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가', studyroom: '심야 스터디 룸', christmas: '크리스마스', christmaslounge: '크리스마스 라운지', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실' },
+        theme: { rainy: '비 오는 창가', moonlight: '달빛 창가', moonlightboy: '달빛 창가', studyroom: '심야 스터디 룸', christmas: '크리스마스', christmaslounge: '크리스마스 라운지', snow: '눈', fireplace: '화롯불', sunlight: '겨울 햇살 창가', library: '도서관', cafe: '카페', classroom: '교실', trainsunrise: '기차 일출' },
         wx: { clear: '맑음', cloudy: '흐림', fog: '안개', drizzle: '이슬비', rain: '비', snow: '눈', thunder: '천둥' }
       },
       ja: {
@@ -1565,7 +1578,7 @@
         themes: 'テーマ',
         roomsLabel: 'それぞれ違う街にある、9つの部屋',
         inCity: '{city}の{name}', footerRights: '全著作権所有.', yourCity: 'あなたの街', yourTime: 'あなたの時間', ytLabel: 'YouTubeのSuperAlex', fsBtn: '全画面', fsExit: '全画面を終了', fsHint: 'タップで全画面', a2hsHint: '全画面表示はホーム画面に追加してください',
-        theme: { rainy: '雨の窓', moonlight: '月明かりの窓', moonlightboy: '月明かりの窓', studyroom: '深夜のスタディルーム', christmas: 'クリスマス', christmaslounge: 'クリスマスラウンジ', snow: '雪', fireplace: '暖炉', sunlight: '冬の陽だまりの窓', library: '図書館', cafe: 'カフェ', classroom: '教室' },
+        theme: { rainy: '雨の窓', moonlight: '月明かりの窓', moonlightboy: '月明かりの窓', studyroom: '深夜のスタディルーム', christmas: 'クリスマス', christmaslounge: 'クリスマスラウンジ', snow: '雪', fireplace: '暖炉', sunlight: '冬の陽だまりの窓', library: '図書館', cafe: 'カフェ', classroom: '教室', trainsunrise: '列車の日の出' },
         wx: { clear: '晴れ', cloudy: '曇り', fog: '霧', drizzle: '霧雨', rain: '雨', snow: '雪', thunder: '雷' }
       },
       'zh-Hans': {
@@ -1575,7 +1588,7 @@
         themes: '主题',
         roomsLabel: '九个房间，各自在一座不同的城市',
         inCity: '{city}的{name}', footerRights: '版权所有。', yourCity: '你的城市', yourTime: '你的时间', ytLabel: 'YouTube 上的 SuperAlex', fsBtn: '全屏', fsExit: '退出全屏', fsHint: '点按即可全屏', a2hsHint: '添加到主屏幕即可全屏显示',
-        theme: { rainy: '雨窗', moonlight: '月光窗', moonlightboy: '月光窗', studyroom: '深夜自习室', christmas: '圣诞节', christmaslounge: '圣诞休息室', snow: '雪', fireplace: '壁炉', sunlight: '冬日暖阳窗', library: '图书馆', cafe: '咖啡馆', classroom: '教室' },
+        theme: { rainy: '雨窗', moonlight: '月光窗', moonlightboy: '月光窗', studyroom: '深夜自习室', christmas: '圣诞节', christmaslounge: '圣诞休息室', snow: '雪', fireplace: '壁炉', sunlight: '冬日暖阳窗', library: '图书馆', cafe: '咖啡馆', classroom: '教室', trainsunrise: '列车日出' },
         wx: { clear: '晴', cloudy: '多云', fog: '雾', drizzle: '毛毛雨', rain: '雨', snow: '雪', thunder: '雷' }
       },
       es: {
@@ -1585,7 +1598,7 @@
         themes: 'Temas',
         roomsLabel: 'Nueve habitaciones, cada una en una ciudad distinta',
         inCity: '{name} en {city}', footerRights: 'Todos los derechos reservados.', yourCity: 'Tu ciudad', yourTime: 'Tu hora', ytLabel: 'SuperAlex en YouTube', fsBtn: 'Pantalla completa', fsExit: 'Salir de pantalla completa', fsHint: 'Toca para pantalla completa', a2hsHint: 'Añade a la pantalla de inicio para ver a pantalla completa',
-        theme: { rainy: 'Ventana lluviosa', moonlight: 'Ventana de luna', moonlightboy: 'Ventana de luna', studyroom: 'Sala de estudio nocturna', christmas: 'Navidad', christmaslounge: 'Salón de Navidad', snow: 'Nieve', fireplace: 'Chimenea', sunlight: 'Ventana de sol invernal', library: 'Biblioteca', cafe: 'Café', classroom: 'Aula' },
+        theme: { rainy: 'Ventana lluviosa', moonlight: 'Ventana de luna', moonlightboy: 'Ventana de luna', studyroom: 'Sala de estudio nocturna', christmas: 'Navidad', christmaslounge: 'Salón de Navidad', snow: 'Nieve', fireplace: 'Chimenea', sunlight: 'Ventana de sol invernal', library: 'Biblioteca', cafe: 'Café', classroom: 'Aula', trainsunrise: 'Amanecer en tren' },
         wx: { clear: 'Despejado', cloudy: 'Nublado', fog: 'Niebla', drizzle: 'Llovizna', rain: 'Lluvia', snow: 'Nieve', thunder: 'Trueno' }
       },
       fr: {
@@ -1595,7 +1608,7 @@
         themes: 'Thèmes',
         roomsLabel: 'Neuf chambres, chacune dans une ville différente',
         inCity: '{name} à {city}', footerRights: 'Tous droits réservés.', yourCity: 'Votre ville', yourTime: 'Votre heure', ytLabel: 'SuperAlex sur YouTube', fsBtn: 'Plein écran', fsExit: 'Quitter le plein écran', fsHint: 'Touchez pour le plein écran', a2hsHint: 'Ajoutez à l’écran d’accueil pour le plein écran',
-        theme: { rainy: 'Fenêtre sous la pluie', moonlight: 'Fenêtre au clair de lune', moonlightboy: 'Fenêtre au clair de lune', studyroom: 'Salle d’étude de nuit', christmas: 'Noël', christmaslounge: 'Salon de Noël', snow: 'Neige', fireplace: 'Cheminée', sunlight: 'Fenêtre au soleil d’hiver', library: 'Bibliothèque', cafe: 'Café', classroom: 'Salle de classe' },
+        theme: { rainy: 'Fenêtre sous la pluie', moonlight: 'Fenêtre au clair de lune', moonlightboy: 'Fenêtre au clair de lune', studyroom: 'Salle d’étude de nuit', christmas: 'Noël', christmaslounge: 'Salon de Noël', snow: 'Neige', fireplace: 'Cheminée', sunlight: 'Fenêtre au soleil d’hiver', library: 'Bibliothèque', cafe: 'Café', classroom: 'Salle de classe', trainsunrise: 'Lever de soleil en train' },
         wx: { clear: 'Clair', cloudy: 'Nuageux', fog: 'Brouillard', drizzle: 'Bruine', rain: 'Pluie', snow: 'Neige', thunder: 'Orage' }
       },
       de: {
@@ -1605,7 +1618,7 @@
         themes: 'Themen',
         roomsLabel: 'Neun Zimmer, jedes in einer anderen Stadt',
         inCity: '{name} in {city}', footerRights: 'Alle Rechte vorbehalten.', yourCity: 'Deine Stadt', yourTime: 'Deine Zeit', ytLabel: 'SuperAlex auf YouTube', fsBtn: 'Vollbild', fsExit: 'Vollbild beenden', fsHint: 'Tippen für Vollbild', a2hsHint: 'Für Vollbild zum Home-Bildschirm hinzufügen',
-        theme: { rainy: 'Regenfenster', moonlight: 'Mondscheinfenster', moonlightboy: 'Mondscheinfenster', studyroom: 'Nächtliches Lernzimmer', christmas: 'Weihnachten', christmaslounge: 'Weihnachtslounge', snow: 'Schnee', fireplace: 'Kamin', sunlight: 'Wintersonnenfenster', library: 'Bibliothek', cafe: 'Café', classroom: 'Klassenzimmer' },
+        theme: { rainy: 'Regenfenster', moonlight: 'Mondscheinfenster', moonlightboy: 'Mondscheinfenster', studyroom: 'Nächtliches Lernzimmer', christmas: 'Weihnachten', christmaslounge: 'Weihnachtslounge', snow: 'Schnee', fireplace: 'Kamin', sunlight: 'Wintersonnenfenster', library: 'Bibliothek', cafe: 'Café', classroom: 'Klassenzimmer', trainsunrise: 'Sonnenaufgang im Zug' },
         wx: { clear: 'Klar', cloudy: 'Bewölkt', fog: 'Nebel', drizzle: 'Niesel', rain: 'Regen', snow: 'Schnee', thunder: 'Gewitter' }
       },
       pt: {
@@ -1615,7 +1628,7 @@
         themes: 'Temas',
         roomsLabel: 'Nove quartos, cada um em uma cidade diferente',
         inCity: '{name} em {city}', footerRights: 'Todos os direitos reservados.', yourCity: 'Sua cidade', yourTime: 'Seu horário', ytLabel: 'SuperAlex no YouTube', fsBtn: 'Tela cheia', fsExit: 'Sair da tela cheia', fsHint: 'Toque para tela cheia', a2hsHint: 'Adicione à Tela de Início para tela cheia',
-        theme: { rainy: 'Janela na chuva', moonlight: 'Janela ao luar', moonlightboy: 'Janela ao luar', studyroom: 'Sala de estudo noturna', christmas: 'Natal', christmaslounge: 'Lounge de Natal', snow: 'Neve', fireplace: 'Lareira', sunlight: 'Janela de sol de inverno', library: 'Biblioteca', cafe: 'Café', classroom: 'Sala de aula' },
+        theme: { rainy: 'Janela na chuva', moonlight: 'Janela ao luar', moonlightboy: 'Janela ao luar', studyroom: 'Sala de estudo noturna', christmas: 'Natal', christmaslounge: 'Lounge de Natal', snow: 'Neve', fireplace: 'Lareira', sunlight: 'Janela de sol de inverno', library: 'Biblioteca', cafe: 'Café', classroom: 'Sala de aula', trainsunrise: 'Nascer do sol no trem' },
         wx: { clear: 'Limpo', cloudy: 'Nublado', fog: 'Nevoeiro', drizzle: 'Garoa', rain: 'Chuva', snow: 'Neve', thunder: 'Trovão' }
       }
     };
@@ -2731,8 +2744,8 @@
     /* __MEDIA_MAP__ */
     const MEDIA = null;
 
-    const PLACE_SETS = { library: 'rooms_library', cafe: 'rooms_cafe', classroom: 'rooms_classroom' };
-    const STILL_ONLY_SETS = { rooms_library: true, rooms_cafe: true, rooms_classroom: true, rooms_moonlight_male: true };
+    const PLACE_SETS = { library: 'rooms_library', cafe: 'rooms_cafe', classroom: 'rooms_classroom', trainsunrise: 'rooms_trainsunrise' };
+    const STILL_ONLY_SETS = { rooms_library: true, rooms_cafe: true, rooms_classroom: true, rooms_moonlight_male: true, rooms_trainsunrise: true };
     // Scenes in these sets that have a loop (all four scenes since Nov 26).
     const ALL_SCENES = { desk: true, dark: true, off: true, bed: true };
     const LOOP_SCENES = { rooms_library: ALL_SCENES, rooms_cafe: ALL_SCENES, rooms_classroom: ALL_SCENES, rooms_moonlight_male: ALL_SCENES };
@@ -4447,7 +4460,7 @@
     // following the room art's local-hour periods (day / evening / night), with
     // a fixed visual weather token (not live weather; the tile weather readout
     // still shows live Open-Meteo data). New overlay themes just add a row.
-    const THEME_OVERLAY_WX = { moonlight: 'clear', studyroom: 'clear', christmas: 'xmas', snow: 'snowy', fireplace: 'fire', sunlight: 'clear', library: 'place', cafe: 'place', classroom: 'place' };
+    const THEME_OVERLAY_WX = { moonlight: 'clear', studyroom: 'clear', christmas: 'xmas', snow: 'snowy', fireplace: 'fire', sunlight: 'clear', library: 'place', cafe: 'place', classroom: 'place', trainsunrise: 'sunrise' };
     function atmosphereFor(room, now) {
       // Moonlight Window keeps linkWeather/linkTime false (not live weather,
       // not the generic time-linked path). It still uses time of day so
@@ -4736,6 +4749,9 @@
       const city = locName(room.cityKey || room.city) || room.city || '';
       return (exact ? pack.exact : pack.near).map(function (line) { return line.replace(/\{city\}/g, city); });
     }
+    // Train Sunrise reuses the Winter Sunlight speech lines (warm light, no rain talk).
+    THEME_SPEECH.trainsunrise = THEME_SPEECH.sunlight;
+
     function speechLinesFor(room, hour24, wx) {
       if (!room || room.visitor) return [];
       const pack = speechPack();
