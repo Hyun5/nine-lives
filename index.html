@@ -1357,6 +1357,16 @@
       mix-blend-mode: screen; opacity: 0.75;
       animation: trainSunriseGlow 9s ease-in-out infinite alternate;
     }
+    .tile video.train-sunrise-video {
+      position: absolute; inset: 0;
+      object-fit: cover; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+      transition: opacity 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-visual-theme="trainsunrise"] .vis::after { animation: none; }
+      .tile video.train-sunrise-video { transition: none; }
+    }
     @keyframes trainSunriseGlow { from { opacity: 0.45; } to { opacity: 0.9; } }
     html[data-visual-theme="classroom"] .page-sky .sky-wx { opacity: 1; background: radial-gradient(1000px 600px at 50% -10%, rgba(140, 180, 230, 0.14), transparent 60%), radial-gradient(900px 520px at 85% 0%, rgba(60, 200, 110, 0.08), transparent 55%); }
     html[data-visual-theme="snow"] .page-sky .sky-wx { background: linear-gradient(180deg, rgba(120, 130, 146, 0.2), rgba(20, 24, 34, 0.3)); }
@@ -1524,7 +1534,7 @@
       { id: 'cafe',       name: 'Cafe',              nameKo: '카페',       status: 'ready', linkWeather: false, linkTime: false },
       { id: 'classroom',  name: 'Classroom',         nameKo: '교실',       status: 'ready', linkWeather: false, linkTime: false },
       // Train Sunrise: each of the nine rides a train in her own city at sunrise
-      // (approved art, assets/rooms_trainsunrise, stills only; one scene for all hours).
+      // (approved art, assets/rooms_trainsunrise, looping videos; one scene for all hours).
       { id: 'trainsunrise', name: 'Train Sunrise',   nameKo: '기차 일출',   status: 'ready', linkWeather: false, linkTime: false }
     ];
     // Weekly auto theme. Switches at Sunday 10:00 America/New_York, the Sunday
@@ -3828,7 +3838,91 @@
       keep.style.opacity = '1';
     }
 
+    // Train Sunrise uses its own removable video layer; other themes keep their existing video elements.
+    const TRAIN_SUNRISE_VIDEOS = {
+      r01: './assets/rooms_trainsunrise/r01.mp4',
+      r02: './assets/rooms_trainsunrise/r02.mp4',
+      r03: './assets/rooms_trainsunrise/r03.mp4',
+      r04: './assets/rooms_trainsunrise/r04.mp4',
+      r05: './assets/rooms_trainsunrise/r05.mp4',
+      r06: './assets/rooms_trainsunrise/r06.mp4',
+      r07: './assets/rooms_trainsunrise/r07.mp4',
+      r08: './assets/rooms_trainsunrise/r08.mp4',
+      r09: './assets/rooms_trainsunrise/r09.mp4'
+    };
+
+    function removeTrainVideo(tile) {
+      const v = tile && tile.trainVid;
+      if (!v) return;
+      tile.trainVid = null;
+      try { v.pause(); } catch (e) {}
+      v.onplaying = null;
+      v.onerror = null;
+      v.oncanplay = null;
+      v.removeAttribute('src');
+      v.removeAttribute('poster');
+      try { v.load(); } catch (e2) {}
+      v.remove();
+    }
+
+    function playTrainVideo(tile) {
+      const v = tile && tile.trainVid;
+      if (!v || currentTheme !== 'trainsunrise' || !v.isConnected || v.error || !v.getAttribute('src')) return;
+      v.muted = true;
+      try {
+        const result = v.play();
+        if (result && result.catch) result.catch(function () {
+          // The existing still remains underneath as the fallback.
+          if (tile.trainVid === v && v.paused) v.classList.remove('on');
+        });
+      } catch (e) {}
+    }
+
+    function loadTrainVideo(tile, period) {
+      const room = tile.room;
+      const path = room && TRAIN_SUNRISE_VIDEOS[room.id];
+      if (!path) { removeTrainVideo(tile); return; }
+      const url = new URL(path, document.baseURI).href;
+      if (tile.trainVid && tile.trainVid.getAttribute('src') === url) {
+        if (tile.trainVid.paused) playTrainVideo(tile);
+        return;
+      }
+      removeTrainVideo(tile);
+      const wrap = tile.el.querySelector('.vis');
+      if (!wrap) return;
+      const v = document.createElement('video');
+      v.className = 'train-sunrise-video';
+      v.defaultMuted = true;
+      v.muted = true;
+      v.autoplay = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      ['autoplay', 'muted', 'loop', 'playsinline', 'webkit-playsinline'].forEach(function (attr) {
+        v.setAttribute(attr, '');
+      });
+      v.setAttribute('preload', 'auto');
+      v.setAttribute('aria-hidden', 'true');
+      v.disablePictureInPicture = true;
+      v.poster = asset(room.id + '_' + sceneKey(period) + '.jpg');
+      v.onplaying = function () {
+        if (tile.trainVid === v && currentTheme === 'trainsunrise') v.classList.add('on');
+      };
+      v.oncanplay = function () {
+        if (tile.trainVid === v && v.paused) playTrainVideo(tile);
+      };
+      v.onerror = function () {
+        if (tile.trainVid !== v) return;
+        v.classList.remove('on');
+      };
+      tile.trainVid = v;
+      wrap.insertBefore(v, tile.vid.nextSibling);
+      v.src = url;
+      playTrainVideo(tile);
+    }
+
     function unloadVideo(tile) {
+      removeTrainVideo(tile);
       const vid = tile && tile.vid;
       if (!vid) return;
       tile.vidGen = (tile.vidGen || 0) + 1;
@@ -3849,6 +3943,13 @@
       const set = artFolder();
       // Christmas Lounge parks the grid (display:none): never decode nine mp4 loops behind it (iOS WebKit memory).
       if (currentTheme === 'christmaslounge') { unloadVideo(tile); return; }
+      if (currentTheme === 'trainsunrise') {
+        // Release any loop left over from the previous theme.
+        if (!tile.trainVid || vid.getAttribute('src')) unloadVideo(tile);
+        loadTrainVideo(tile, period);
+        return;
+      }
+      removeTrainVideo(tile);
       if (STILL_ONLY_SETS[set] && !((LOOP_SCENES[set] || {})[scene])) { unloadVideo(tile); return; }
       const url = asset(tile.room.id + '_' + scene + '.mp4');
       const poster = asset(tile.room.id + '_' + scene + '.jpg');
@@ -4434,6 +4535,9 @@
       }
       const prevArt = artFolder();
       currentTheme = cfg.id;
+      if (currentTheme !== 'trainsunrise' && typeof tiles !== 'undefined' && tiles && typeof removeTrainVideo === 'function') {
+        tiles.forEach(function (tile) { removeTrainVideo(tile); });
+      }
       try { applyCastNames(); } catch (e) {}
       const nextArt = artFolder();
       try {
@@ -4912,6 +5016,23 @@
         refreshWeather();
       }, wxRefreshMs());
     }
+    // Keep scene loops playing by default, consistent with the other animated themes (also see reduced-motion comments above).
+    function resumeTrainVideos() {
+      if (currentTheme !== 'trainsunrise' || document.hidden) return;
+      tiles.forEach(function (tile) {
+        if (tile.trainVid && tile.trainVid.paused) playTrainVideo(tile);
+      });
+    }
+    window.addEventListener('load', resumeTrainVideos);
+    window.addEventListener('pageshow', resumeTrainVideos);
+    document.addEventListener('visibilitychange', resumeTrainVideos);
+    function resumeTrainVideosOnInteraction() {
+      resumeTrainVideos();
+    }
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (type) {
+      document.addEventListener(type, resumeTrainVideosOnInteraction, { capture: true, passive: true });
+    });
+
     document.addEventListener('visibilitychange', function () {
       document.body.classList.toggle('wx-paused', document.hidden);
       if (!document.hidden && lastWeatherFetch && (Date.now() - lastWeatherFetch > wxRefreshMs())) {
